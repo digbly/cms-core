@@ -281,7 +281,7 @@ return [
     |
     */
     'composer' => [
-        'vendor' => env('MODULE_VENDOR', 'juzaweb'),
+        'vendor' => env('MODULE_VENDOR', 'digbly'),
         'author' => [
             'name' => env('MODULE_AUTHOR_NAME', 'Nicolas Widart'),
             'email' => env('MODULE_AUTHOR_EMAIL', 'n.widart@gmail.com'),

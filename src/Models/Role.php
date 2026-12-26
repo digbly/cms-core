@@ -9,7 +9,7 @@ class Role extends SpatieRole
 {
     /**
      * Resolve a stored permission, returning null instead of throwing when the
-     * permission has not been generated yet (Juzaweb-compatible leniency).
+     * permission has not been generated yet (Digbly-compatible leniency).
      *
      * @param  mixed  $permissions
      * @return mixed
