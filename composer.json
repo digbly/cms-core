@@ -49,10 +49,16 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Digbly\\Core\\Tests\\": "tests/"
+            "Digbly\\Core\\Tests\\": "tests/",
+            "Workbench\\Database\\Seeders\\": "workbench/database/seeders/"
         }
     },
     "scripts": {
+        "build": "@php vendor/bin/testbench workbench:build --ansi",
+        "serve": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php vendor/bin/testbench serve --ansi"
+        ],
         "test": "phpunit",
         "lint": "pint",
         "lint:test": "pint --test"

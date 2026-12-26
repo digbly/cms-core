@@ -33,6 +33,20 @@ A published file replaces the package file completely.
 - The user model is read from `auth.providers.users.model`.
 - Controllers in the application and in modules may extend `Digbly\Core\Http\Controllers\Controller`.
 
+## Standalone server
+
+The admin, auth and blog features run without a host application, on Orchestra Testbench with an SQLite
+database:
+
+```bash
+composer install
+composer build         # publish admin assets, recreate the database and seed it
+composer serve         # http://127.0.0.1:8000/admin
+```
+
+Sign in with `test@example.com` / `password`. `composer build` deletes all data. Run it again after
+`composer install` reinstalls Testbench, or after rebuilding the admin assets with `pnpm run build`.
+
 ## Development
 
 ```bash
