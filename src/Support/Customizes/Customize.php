@@ -36,7 +36,7 @@ class Customize
         $this->panels->put($key, new Collection($args));
     }
 
-    public function getPanel(?string $key = null): Collection
+    public function getPanel(?string $key = null): ?Collection
     {
         if (empty($key)) {
             return $this->panels;
@@ -57,7 +57,7 @@ class Customize
         $this->sections->put($key, new Collection($args));
     }
 
-    public function getSection(?string $key = null): Collection
+    public function getSection(?string $key = null): ?Collection
     {
         if (empty($key)) {
             return $this->sections;
@@ -78,7 +78,7 @@ class Customize
         $this->settings->put($key, new Collection($args));
     }
 
-    public function getSetting(?string $key = null): Collection
+    public function getSetting(?string $key = null): ?Collection
     {
         if (empty($key)) {
             return $this->settings;
@@ -101,7 +101,7 @@ class Customize
         $this->controls->put($key, $args);
     }
 
-    public function getControl(?string $key = null): Collection
+    public function getControl(?string $key = null): ?Collection
     {
         if (empty($key)) {
             return $this->controls;

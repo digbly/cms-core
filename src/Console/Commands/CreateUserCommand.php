@@ -4,6 +4,7 @@ namespace Digbly\Core\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class CreateUserCommand extends Command
 {
@@ -18,7 +19,7 @@ class CreateUserCommand extends Command
     public function handle(): int
     {
         $name = $this->option('name') ?? $this->ask('Name');
-        $email = $this->option('email') ?? $this->ask('Email', fn ($v) => filter_var($v, FILTER_VALIDATE_EMAIL) ? true : 'Invalid email');
+        $email = $this->option('email') ?? $this->askEmail();
         $password = $this->option('password') ?? $this->secret('Password');
 
         $userModel = config('auth.providers.users.model');
@@ -34,5 +35,22 @@ class CreateUserCommand extends Command
         $this->info("User [{$user->email}] created successfully (id: {$user->id})");
 
         return Command::SUCCESS;
+    }
+
+    /**
+     * Prompt until a valid email address is entered.
+     *
+     * Without interaction Symfony returns the null default without running the
+     * validator, so a missing answer is rejected explicitly.
+     */
+    protected function askEmail(): string
+    {
+        return $this->output->ask('Email', null, function (?string $value): string {
+            if (! filter_var($value, FILTER_VALIDATE_EMAIL)) {
+                throw new RuntimeException('Invalid email');
+            }
+
+            return $value;
+        }) ?? throw new RuntimeException('Invalid email');
     }
 }

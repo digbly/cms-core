@@ -33,5 +33,26 @@
         "files": [
             "src/Support/helpers.php"
         ]
+    },
+    "require-dev": {
+        "orchestra/testbench": "^10.0",
+        "phpunit/phpunit": "^11.5.50",
+        "laravel/pint": "^1.24"
+    },
+    "config": {
+        "allow-plugins": {
+            "wikimedia/composer-merge-plugin": false,
+            "php-http/discovery": false
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Digbly\\Core\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "lint": "pint",
+        "lint:test": "pint --test"
     }
 }

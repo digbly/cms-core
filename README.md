@@ -32,3 +32,14 @@ A published file replaces the package file completely.
 
 - The user model is read from `auth.providers.users.model`.
 - Controllers in the application and in modules may extend `Digbly\Core\Http\Controllers\Controller`.
+
+## Development
+
+```bash
+composer install
+composer test          # PHPUnit with Orchestra Testbench, SQLite in memory
+composer lint          # fix code style with Pint
+composer lint:test     # check code style without changing files
+```
+
+CI runs the style check once and the tests on PHP 8.2, 8.3 and 8.4.

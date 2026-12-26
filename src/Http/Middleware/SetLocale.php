@@ -40,7 +40,9 @@ class SetLocale
         $default = Language::default();
 
         if ($mode === 'session') {
-            return $request->get('hl') ?? session('locale', $default);
+            return $this->knownLocale($request->input('hl'))
+                ?? $this->knownLocale(session('locale'))
+                ?? $default;
         }
 
         if ($mode === 'prefix') {
@@ -58,5 +60,14 @@ class SetLocale
         }
 
         return $default;
+    }
+
+    /**
+     * The given value when it is the code of a known language. Request input is
+     * untrusted and may be of any type.
+     */
+    protected function knownLocale(mixed $locale): ?string
+    {
+        return is_string($locale) && Language::existsCode($locale) ? $locale : null;
     }
 }
