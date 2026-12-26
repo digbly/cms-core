@@ -74,7 +74,10 @@ class CommandsTest extends TestCase
         $this->artisan('permission:generate')->assertSuccessful();
         $this->artisan('permission:generate')->assertSuccessful();
 
-        $this->assertEqualsCanonicalizing(['users.view', 'users.edit'], Permission::pluck('name')->all());
+        $registered = app(PermissionRegistry::class)->all();
+
+        $this->assertContains('users.edit', $registered);
+        $this->assertEqualsCanonicalizing($registered, Permission::pluck('name')->all());
         $this->assertSame(['web'], Permission::pluck('guard_name')->unique()->all());
     }
 }

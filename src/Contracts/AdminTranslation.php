@@ -18,7 +18,7 @@ interface AdminTranslation
      * a matching module directory is treated as an application-level group in
      * `resources/lang` (e.g. `common`).
      *
-     *     ['path' => module_path('Auth', 'resources/lang')]
+     *     ['path' => __DIR__.'/../resources/lang']
      */
     public function make(string $namespace, callable $callback): void;
 

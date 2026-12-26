@@ -3,6 +3,7 @@
 namespace Digbly\Core\Tests\Feature\Http;
 
 use Digbly\Core\Contracts\Menu;
+use Digbly\Core\Facades\Menu as MenuFacade;
 use Digbly\Core\Http\Middleware\ShareAdminViewData;
 use Digbly\Core\Tests\Fixtures\User;
 use Digbly\Core\Tests\TestCase;
@@ -16,6 +17,9 @@ class ShareAdminViewDataTest extends TestCase
     {
         parent::setUp();
 
+        // Replace the repository holding the built-in sidebar items.
+        $this->app->forgetInstance(Menu::class);
+        MenuFacade::clearResolvedInstance(Menu::class);
         $menu = app(Menu::class);
         $menu->make('dashboard', fn () => ['position' => 'admin', 'to' => '/']);
         $menu->make('content', fn () => ['position' => 'admin']);

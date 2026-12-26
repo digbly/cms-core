@@ -3,6 +3,7 @@
 namespace Digbly\Core\Tests\Feature\Support;
 
 use Digbly\Core\Contracts\AdminTranslation as AdminTranslationContract;
+use Digbly\Core\Facades\AdminTranslation;
 use Digbly\Core\Support\AdminTranslations;
 use Digbly\Core\Tests\ModulesTestCase;
 use Illuminate\Support\Facades\File;
@@ -16,6 +17,9 @@ class AdminTranslationsTest extends ModulesTestCase
         }
 
         $this->app->useLangPath($this->modulesPath.'/lang/app');
+        // Replace the repository holding the built-in language directories.
+        $this->app->forgetInstance(AdminTranslationContract::class);
+        AdminTranslation::clearResolvedInstance(AdminTranslationContract::class);
         app(AdminTranslationContract::class)->make('blog', fn () => ['path' => $this->modulesPath.'/lang/module']);
         app(AdminTranslationContract::class)->make('unknown', fn () => []);
 

@@ -8,6 +8,8 @@
         "astrotomic/laravel-translatable": "^11.17",
         "darkaonline/l5-swagger": "^11.1",
         "laravel/framework": "^12.0",
+        "laravel/passport": "^13.7",
+        "laravel/socialite": "^5.29",
         "nwidart/laravel-modules": "^12.0",
         "spatie/laravel-activitylog": "^4.12",
         "spatie/laravel-medialibrary": "^11.23",

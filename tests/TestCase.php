@@ -8,6 +8,8 @@ use Digbly\Core\Support\SettingsRegistry;
 use Digbly\Core\Support\ThemeSettingsRegistry;
 use Digbly\Core\Tests\Fixtures\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Passport\PassportServiceProvider;
+use Laravel\Socialite\SocialiteServiceProvider;
 use Orchestra\Testbench\TestCase as Testbench;
 use Spatie\MediaLibrary\MediaLibraryServiceProvider;
 use Spatie\Permission\PermissionServiceProvider;
@@ -25,6 +27,11 @@ abstract class TestCase extends Testbench
 
         parent::setUp();
 
+        // Drop what the built-in features registered while booting, so every
+        // test starts from empty setting registries.
+        SettingsRegistry::flush();
+        ThemeSettingsRegistry::flush();
+
         $this->app['view']->addNamespace('fixtures', __DIR__.'/Fixtures/views');
     }
 
@@ -41,6 +48,8 @@ abstract class TestCase extends Testbench
     {
         return [
             CoreServiceProvider::class,
+            PassportServiceProvider::class,
+            SocialiteServiceProvider::class,
             TranslatableServiceProvider::class,
             PermissionServiceProvider::class,
             MediaLibraryServiceProvider::class,
@@ -53,10 +62,5 @@ abstract class TestCase extends Testbench
     {
         $app['config']->set('auth.providers.users.model', User::class);
         $app['config']->set('translatable.locales', ['en', 'vi']);
-    }
-
-    protected function defineDatabaseMigrations(): void
-    {
-        $this->loadMigrationsFrom(__DIR__.'/Fixtures/migrations');
     }
 }

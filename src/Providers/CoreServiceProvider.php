@@ -2,6 +2,19 @@
 
 namespace Digbly\Core\Providers;
 
+use Digbly\Core\Admin\Enums\DashboardPermission;
+use Digbly\Core\Admin\Enums\LanguagePermission;
+use Digbly\Core\Admin\Enums\MediaPermission;
+use Digbly\Core\Admin\Enums\MenuPermission;
+use Digbly\Core\Admin\Enums\PagePermission;
+use Digbly\Core\Admin\Enums\SettingPermission;
+use Digbly\Core\Admin\Enums\ThemePermission;
+use Digbly\Core\Admin\Enums\UserPermission;
+use Digbly\Core\Admin\Enums\WidgetPermission;
+use Digbly\Core\Admin\Providers\AdminServiceProvider;
+use Digbly\Core\Auth\Providers\AuthServiceProvider;
+use Digbly\Core\Blog\Enums\Permission as BlogPermission;
+use Digbly\Core\Blog\Providers\BlogServiceProvider;
 use Digbly\Core\Console\Commands\CreateUserCommand;
 use Digbly\Core\Console\Commands\PermissionGenerateCommand;
 use Digbly\Core\Contracts\AdminTranslation as AdminTranslationContract;
@@ -39,6 +52,7 @@ class CoreServiceProvider extends ServiceProvider
      * @var list<string>
      */
     protected const CONFIGS = [
+        'blog',
         'locales',
         'media-library',
         'modules',
@@ -51,11 +65,16 @@ class CoreServiceProvider extends ServiceProvider
     {
         $this->registerConfig();
         $this->registerRegistries();
+
+        $this->app->register(AdminServiceProvider::class);
+        $this->app->register(AuthServiceProvider::class);
+        $this->app->register(BlogServiceProvider::class);
     }
 
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/../../database/migrations');
+        $this->registerPermissions();
 
         if (! $this->app->runningInConsole()) {
             return;
@@ -95,6 +114,22 @@ class CoreServiceProvider extends ServiceProvider
 
             $config->set($name, array_replace($config->get($name, []), require $this->configFile($name)));
         }
+    }
+
+    protected function registerPermissions(): void
+    {
+        $this->app->make(PermissionRegistry::class)->register([
+            ...MenuPermission::values(),
+            ...DashboardPermission::values(),
+            ...UserPermission::values(),
+            ...SettingPermission::values(),
+            ...BlogPermission::values(),
+            ...MediaPermission::values(),
+            ...LanguagePermission::values(),
+            ...WidgetPermission::values(),
+            ...PagePermission::values(),
+            ...ThemePermission::values(),
+        ]);
     }
 
     protected function registerRegistries(): void
