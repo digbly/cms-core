@@ -29,6 +29,7 @@ use Digbly\Core\Contracts\Sitemap as SitemapContract;
 use Digbly\Core\Contracts\ThemeSetting as ThemeSettingContract;
 use Digbly\Core\Contracts\Widget as WidgetContract;
 use Digbly\Core\Facades\AdminTranslation;
+use Digbly\Core\Http\Middleware\ShareAdminViewData;
 use Digbly\Core\Support\AdminTranslationRepository;
 use Digbly\Core\Support\Customizes\CustomizeRegistry;
 use Digbly\Core\Support\MenuBoxRepository;
@@ -43,7 +44,9 @@ use Digbly\Core\Support\SitemapRepository;
 use Digbly\Core\Support\ThemeSettingRepository;
 use Digbly\Core\Support\WidgetRepository;
 use Illuminate\Contracts\Foundation\CachesConfiguration;
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Contracts\View\Factory as ViewFactory;
+use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\ServiceProvider;
 
 class CoreServiceProvider extends ServiceProvider
@@ -78,6 +81,7 @@ class CoreServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__.'/../../database/migrations');
         $this->registerPermissions();
         $this->registerSharedUi();
+        $this->registerMiddleware();
 
         if (! $this->app->runningInConsole()) {
             return;
@@ -140,6 +144,20 @@ class CoreServiceProvider extends ServiceProvider
         $this->loadTranslationsFrom($this->app->langPath());
 
         AdminTranslation::make('common', fn (): array => ['path' => $shared.'/lang']);
+    }
+
+    /**
+     * The admin views need their shared data on every web request, and changing
+     * a password only signs out other devices when the session is
+     * authenticated. Appending through the kernel keeps both when it syncs its
+     * groups again, and is a no-op for applications that already list them.
+     */
+    protected function registerMiddleware(): void
+    {
+        $this->callAfterResolving(HttpKernel::class, function (HttpKernel $kernel): void {
+            $kernel->appendMiddlewareToGroup('web', AuthenticateSession::class);
+            $kernel->appendMiddlewareToGroup('web', ShareAdminViewData::class);
+        });
     }
 
     protected function registerPermissions(): void

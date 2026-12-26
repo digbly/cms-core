@@ -5,6 +5,7 @@ use Digbly\Core\Console\Commands\Modules\MakeMiddlewareCommand;
 use Digbly\Core\Console\Commands\Modules\MakeModuleCommand;
 use Digbly\Core\Modules\DatabaseActivator;
 use Digbly\Core\Modules\TestingActivator;
+use Digbly\Core\Providers\CoreServiceProvider;
 use Nwidart\Modules\Activators\FileActivator;
 use Nwidart\Modules\Commands\Make\ControllerMakeCommand as VendorControllerMakeCommand;
 use Nwidart\Modules\Commands\Make\MiddlewareMakeCommand as VendorMiddlewareMakeCommand;
@@ -44,7 +45,11 @@ return [
     */
     'stubs' => [
         'enabled' => true,
-        'path' => base_path('resources/stubs/modules'),
+        // An application that ships its own complete set of stubs wins. The
+        // core path is derived from the class so it survives publishing this file.
+        'path' => is_dir(base_path('resources/stubs/modules'))
+            ? base_path('resources/stubs/modules')
+            : dirname((new ReflectionClass(CoreServiceProvider::class))->getFileName(), 3).'/resources/stubs/modules',
         'files' => [
             'routes/web' => 'routes/web.php',
             'views/index' => 'resources/views/index.blade.php',
