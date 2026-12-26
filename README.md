@@ -44,6 +44,8 @@ composer build         # publish admin assets, recreate the database and seed it
 composer serve         # http://127.0.0.1:8000/admin
 ```
 
+To use another port, copy `workbench/.env.example` to `workbench/.env` and change `SERVER_PORT`.
+
 Sign in with `test@example.com` / `password`. `composer build` deletes all data. Run it again after
 `composer install` reinstalls Testbench, or after rebuilding the admin assets with `pnpm run build`.
 

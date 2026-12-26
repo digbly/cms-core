@@ -54,9 +54,14 @@
         }
     },
     "scripts": {
-        "build": "@php vendor/bin/testbench workbench:build --ansi",
+        "build": [
+            "@clear-env",
+            "@php vendor/bin/testbench workbench:build --ansi"
+        ],
+        "clear-env": "@php -r \"@unlink('vendor/orchestra/testbench-core/laravel/.env');\"",
         "serve": [
             "Composer\\Config::disableProcessTimeout",
+            "@clear-env",
             "@php vendor/bin/testbench serve --ansi"
         ],
         "test": "phpunit",
