@@ -182,6 +182,8 @@
 
                     @yield('content')
                 </main>
+
+                <x-ui.powered-by class="px-4 pb-6" />
             </div>
 
             <div x-show="mobileOpen" x-cloak class="fixed inset-0 z-50 flex lg:hidden">

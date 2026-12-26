@@ -58,6 +58,8 @@
 
                     @yield('content')
                 </div>
+
+                <x-ui.powered-by class="mt-6" />
             </div>
         </div>
     </body>

@@ -2,7 +2,7 @@
     "name": "digbly/core",
     "description": "Core of Digbly CMS: module loader, registries, facades and shared models.",
     "type": "library",
-    "license": "MIT",
+    "license": "CPAL-1.0",
     "require": {
         "php": "^8.2",
         "astrotomic/laravel-translatable": "^11.17",

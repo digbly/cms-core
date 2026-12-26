@@ -2,6 +2,13 @@
 
 Core of Digbly CMS: module loader, registries, facades, shared models, core migrations and config.
 
+## License
+
+`digbly/core` is licensed under the [Common Public Attribution License 1.0](LICENSE) (CPAL-1.0).
+Section 14 requires the attribution of Exhibit B to stay visible in the user interface, also in larger works.
+Section 15 treats use over a network as distribution, so modifications must be published as source code.
+The attribution is rendered by the `<x-ui.powered-by />` component.
+
 ## Installation
 
 `CoreServiceProvider` is auto-discovered, so it is registered before the application providers.

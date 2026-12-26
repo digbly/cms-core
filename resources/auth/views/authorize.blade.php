@@ -41,6 +41,8 @@
         <input type="hidden" name="auth_token" value="{{ $authToken }}">
         <button type="submit" class="deny">Cancel</button>
     </form>
+
+    <x-ui.powered-by />
 </main>
 </body>
 </html>
