@@ -23,7 +23,7 @@
             })();
         </script>
 
-        @vite('resources/js/app.js')
+        @include('core::assets')
     </head>
     <body class="font-sans antialiased">
         <div class="relative flex min-h-screen flex-col justify-center bg-slate-50 px-4 py-12 text-slate-800 dark:bg-slate-950 dark:text-slate-100">

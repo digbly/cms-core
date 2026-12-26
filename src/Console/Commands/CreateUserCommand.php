@@ -24,7 +24,8 @@ class CreateUserCommand extends Command
 
         $userModel = config('auth.providers.users.model');
 
-        $user = $userModel::create([
+        // forceCreate: email_verified_at is deliberately not mass assignable.
+        $user = $userModel::forceCreate([
             'name' => $name,
             'email' => $email,
             'password' => Hash::make($password),

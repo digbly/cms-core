@@ -28,6 +28,7 @@ use Digbly\Core\Contracts\Sidebar as SidebarContract;
 use Digbly\Core\Contracts\Sitemap as SitemapContract;
 use Digbly\Core\Contracts\ThemeSetting as ThemeSettingContract;
 use Digbly\Core\Contracts\Widget as WidgetContract;
+use Digbly\Core\Facades\AdminTranslation;
 use Digbly\Core\Support\AdminTranslationRepository;
 use Digbly\Core\Support\Customizes\CustomizeRegistry;
 use Digbly\Core\Support\MenuBoxRepository;
@@ -42,6 +43,7 @@ use Digbly\Core\Support\SitemapRepository;
 use Digbly\Core\Support\ThemeSettingRepository;
 use Digbly\Core\Support\WidgetRepository;
 use Illuminate\Contracts\Foundation\CachesConfiguration;
+use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Support\ServiceProvider;
 
 class CoreServiceProvider extends ServiceProvider
@@ -75,6 +77,7 @@ class CoreServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__.'/../../database/migrations');
         $this->registerPermissions();
+        $this->registerSharedUi();
 
         if (! $this->app->runningInConsole()) {
             return;
@@ -91,6 +94,8 @@ class CoreServiceProvider extends ServiceProvider
                 'core-config'
             );
         }
+
+        $this->publishes([__DIR__.'/../../public' => $this->app->publicPath('vendor/core')], 'core-assets');
     }
 
     /**
@@ -114,6 +119,27 @@ class CoreServiceProvider extends ServiceProvider
 
             $config->set($name, array_replace($config->get($name, []), require $this->configFile($name)));
         }
+    }
+
+    /**
+     * Register the UI shared by the built-in features. The application wins
+     * over the core for any component or translation it also defines.
+     */
+    protected function registerSharedUi(): void
+    {
+        $shared = __DIR__.'/../../resources/shared';
+
+        $this->loadViewsFrom($shared.'/views', 'core');
+
+        // Searched after the application views, which makes `<x-ui.*>` overridable.
+        $this->callAfterResolving('view', fn (ViewFactory $view) => $view->addLocation($shared.'/views'));
+
+        // Later translation paths override earlier ones, so the application
+        // path is appended again after the core ones.
+        $this->loadTranslationsFrom($shared.'/lang');
+        $this->loadTranslationsFrom($this->app->langPath());
+
+        AdminTranslation::make('common', fn (): array => ['path' => $shared.'/lang']);
     }
 
     protected function registerPermissions(): void

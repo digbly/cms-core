@@ -32,7 +32,7 @@
             })();
         </script>
 
-        @vite('resources/js/app.js')
+        @include('core::assets')
     </head>
     <body class="font-sans antialiased">
         <div
