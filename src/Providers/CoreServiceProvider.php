@@ -1,0 +1,121 @@
+<?php
+
+namespace Digbly\Core\Providers;
+
+use Digbly\Core\Console\Commands\CreateUserCommand;
+use Digbly\Core\Console\Commands\PermissionGenerateCommand;
+use Digbly\Core\Contracts\AdminTranslation as AdminTranslationContract;
+use Digbly\Core\Contracts\Menu as MenuContract;
+use Digbly\Core\Contracts\MenuBox as MenuBoxContract;
+use Digbly\Core\Contracts\NavMenu as NavMenuContract;
+use Digbly\Core\Contracts\PageBlock as PageBlockContract;
+use Digbly\Core\Contracts\PageTemplate as PageTemplateContract;
+use Digbly\Core\Contracts\Setting as SettingContract;
+use Digbly\Core\Contracts\Sidebar as SidebarContract;
+use Digbly\Core\Contracts\Sitemap as SitemapContract;
+use Digbly\Core\Contracts\ThemeSetting as ThemeSettingContract;
+use Digbly\Core\Contracts\Widget as WidgetContract;
+use Digbly\Core\Support\AdminTranslationRepository;
+use Digbly\Core\Support\Customizes\CustomizeRegistry;
+use Digbly\Core\Support\MenuBoxRepository;
+use Digbly\Core\Support\MenuRepository;
+use Digbly\Core\Support\NavMenuRepository;
+use Digbly\Core\Support\PageBlockRepository;
+use Digbly\Core\Support\PageTemplateRepository;
+use Digbly\Core\Support\PermissionRegistry;
+use Digbly\Core\Support\SettingRepository;
+use Digbly\Core\Support\SidebarRepository;
+use Digbly\Core\Support\SitemapRepository;
+use Digbly\Core\Support\ThemeSettingRepository;
+use Digbly\Core\Support\WidgetRepository;
+use Illuminate\Contracts\Foundation\CachesConfiguration;
+use Illuminate\Support\ServiceProvider;
+
+class CoreServiceProvider extends ServiceProvider
+{
+    /**
+     * Config files shipped with the core.
+     *
+     * @var list<string>
+     */
+    protected const CONFIGS = [
+        'locales',
+        'media-library',
+        'modules',
+        'permission',
+        'translatable',
+        'translation-loader',
+    ];
+
+    public function register(): void
+    {
+        $this->registerConfig();
+        $this->registerRegistries();
+    }
+
+    public function boot(): void
+    {
+        $this->loadMigrationsFrom(__DIR__.'/../../database/migrations');
+
+        if (! $this->app->runningInConsole()) {
+            return;
+        }
+
+        $this->commands([
+            CreateUserCommand::class,
+            PermissionGenerateCommand::class,
+        ]);
+
+        foreach (self::CONFIGS as $name) {
+            $this->publishes(
+                [$this->configFile($name) => $this->app->configPath($name.'.php')],
+                'core-config'
+            );
+        }
+    }
+
+    /**
+     * Apply the core config unless the application publishes its own file.
+     *
+     * mergeConfigFrom() is not enough here: third-party providers merge their
+     * defaults first, and those defaults would win over the core values.
+     */
+    protected function registerConfig(): void
+    {
+        if ($this->app instanceof CachesConfiguration && $this->app->configurationIsCached()) {
+            return;
+        }
+
+        $config = $this->app->make('config');
+
+        foreach (self::CONFIGS as $name) {
+            if (is_file($this->app->configPath($name.'.php'))) {
+                continue;
+            }
+
+            $config->set($name, array_replace($config->get($name, []), require $this->configFile($name)));
+        }
+    }
+
+    protected function registerRegistries(): void
+    {
+        $this->app->singleton(AdminTranslationContract::class, AdminTranslationRepository::class);
+        $this->app->singleton(SettingContract::class, SettingRepository::class);
+        $this->app->singleton(ThemeSettingContract::class, ThemeSettingRepository::class);
+        $this->app->singleton(MenuContract::class, MenuRepository::class);
+        $this->app->singleton(MenuBoxContract::class, MenuBoxRepository::class);
+        $this->app->singleton(NavMenuContract::class, NavMenuRepository::class);
+        $this->app->singleton(WidgetContract::class, WidgetRepository::class);
+        $this->app->singleton(SidebarContract::class, SidebarRepository::class);
+        $this->app->singleton(PageBlockContract::class, PageBlockRepository::class);
+        $this->app->singleton(PageTemplateContract::class, PageTemplateRepository::class);
+        $this->app->singleton(SitemapContract::class, SitemapRepository::class);
+        $this->app->singleton(CustomizeRegistry::class);
+        $this->app->singleton(PermissionRegistry::class);
+    }
+
+    protected function configFile(string $name): string
+    {
+        return __DIR__.'/../../config/'.$name.'.php';
+    }
+}
