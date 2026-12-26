@@ -4,12 +4,14 @@ Core of Digbly CMS: module loader, registries, facades, shared models, core migr
 
 ## Installation
 
-Register the provider **before** any provider that uses the registries, together with the module loader:
+`CoreServiceProvider` is auto-discovered, so it is registered before the application providers.
+
+The package also disables discovery of `nwidart/laravel-modules`. Register the module loader that
+replaces it yourself, because its position decides when modules boot:
 
 ```php
 // bootstrap/providers.php
 return [
-    Digbly\Core\Providers\CoreServiceProvider::class,
     // Application providers...
     Digbly\Core\Modules\ModulesServiceProvider::class,
 ];
