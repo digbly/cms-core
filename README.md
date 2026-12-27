@@ -88,6 +88,9 @@ escape user data yourself.
 
 A rule added through a `*.rules` filter is required for its field to reach `$data`.
 
+Translated page fields are nested by locale, in the rules and in `$data`: `translations.{locale}.title`,
+`slug`, `content` and `description`.
+
 Actions for pages, categories, comments, users, menus, `post.created` and `auth.registered` run inside
 the database transaction, so an exception rolls the database change back. `post.updated`,
 `post.deleted`, `media.*`, `settings.saved`, `auth.login`, `auth.logout` and `auth.profile.updated` run

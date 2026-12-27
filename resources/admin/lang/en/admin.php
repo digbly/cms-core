@@ -325,6 +325,7 @@ return [
             'searchPlaceholder' => 'Search pages...',
         ],
         'form' => [
+            'language' => 'Language',
             'back' => 'Back to pages',
             'cancel' => 'Cancel',
             'content' => 'Content',

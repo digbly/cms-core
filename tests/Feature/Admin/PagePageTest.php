@@ -97,16 +97,17 @@ class PagePageTest extends FeatureTestCase
         $this->actingAs($admin, 'web')
             ->from($this->base().'/'.$page->id.'/edit')
             ->put($this->base().'/'.$page->id, [
-                'title' => 'Edited Title',
-                'slug' => 'edited-title',
-                'content' => '<p>edited body</p>',
-                'description' => str_repeat('a', 501),
+                'translations' => ['en' => [
+                    'title' => 'Edited Title',
+                    'slug' => 'edited-title',
+                    'content' => '<p>edited body</p>',
+                    'description' => str_repeat('a', 501),
+                ]],
                 'status' => 'draft',
                 'template' => 'landing',
-                'locale' => 'en',
             ])
             ->assertRedirect($this->base().'/'.$page->id.'/edit')
-            ->assertSessionHasErrors('description');
+            ->assertSessionHasErrors('translations.en.description');
 
         $this->assertSame('Original', $page->fresh()->translate('en')->title);
     }
@@ -115,11 +116,12 @@ class PagePageTest extends FeatureTestCase
     {
         $this->actingAs($this->admin(), 'web')
             ->post($this->base(), [
-                'title' => 'About us',
-                'slug' => 'about-us',
-                'content' => '<p>Hello</p>',
+                'translations' => ['en' => [
+                    'title' => 'About us',
+                    'slug' => 'about-us',
+                    'content' => '<p>Hello</p>',
+                ]],
                 'status' => PageStatus::Published->value,
-                'locale' => 'en',
             ])
             ->assertRedirect();
 
@@ -130,8 +132,8 @@ class PagePageTest extends FeatureTestCase
     public function test_store_validates_required_title(): void
     {
         $this->actingAs($this->admin(), 'web')
-            ->post($this->base(), ['slug' => 'no-title'])
-            ->assertSessionHasErrors('title');
+            ->post($this->base(), ['translations' => ['en' => ['slug' => 'no-title']]])
+            ->assertSessionHasErrors('translations.en.title');
     }
 
     public function test_page_content_is_sanitized_on_store_and_update(): void
@@ -140,11 +142,12 @@ class PagePageTest extends FeatureTestCase
 
         $this->actingAs($admin, 'web')
             ->post($this->base(), [
-                'title' => 'Unsafe page',
-                'slug' => 'unsafe-page',
-                'content' => '<p onclick="evil()">Safe text</p><script>alert(1)</script>',
+                'translations' => ['en' => [
+                    'title' => 'Unsafe page',
+                    'slug' => 'unsafe-page',
+                    'content' => '<p onclick="evil()">Safe text</p><script>alert(1)</script>',
+                ]],
                 'status' => PageStatus::Published->value,
-                'locale' => 'en',
             ])
             ->assertRedirect();
 
@@ -157,11 +160,12 @@ class PagePageTest extends FeatureTestCase
 
         $this->actingAs($admin, 'web')
             ->put($this->base().'/'.$page->id, [
-                'title' => 'Unsafe page',
-                'slug' => 'unsafe-page',
-                'content' => '<p>Updated</p><img src="javascript:alert(1)"><a href="javascript:alert(1)">Link</a>',
+                'translations' => ['en' => [
+                    'title' => 'Unsafe page',
+                    'slug' => 'unsafe-page',
+                    'content' => '<p>Updated</p><img src="javascript:alert(1)"><a href="javascript:alert(1)">Link</a>',
+                ]],
                 'status' => PageStatus::Published->value,
-                'locale' => 'en',
             ])
             ->assertRedirect();
 
@@ -203,15 +207,69 @@ class PagePageTest extends FeatureTestCase
 
         $this->actingAs($this->admin(), 'web')
             ->put($this->base().'/'.$page->id, [
-                'title' => 'New Title',
-                'slug' => 'new-title',
+                'translations' => ['en' => [
+                    'title' => 'New Title',
+                    'slug' => 'new-title',
+                ]],
                 'status' => PageStatus::Published->value,
-                'locale' => 'en',
             ])
             ->assertRedirect();
 
         $this->assertSame('New Title', $page->fresh()->translate('en')->title);
         $this->assertSame(PageStatus::Published, $page->fresh()->status);
+    }
+
+    public function test_translations_are_saved_per_language_and_removed_when_blank(): void
+    {
+        $admin = $this->admin();
+        $blank = ['title' => '', 'slug' => '', 'content' => '', 'description' => ''];
+        $english = ['title' => 'About', 'slug' => 'about'];
+
+        $this->actingAs($admin, 'web')
+            ->post($this->base(), ['translations' => [
+                'en' => $english,
+                'vi' => ['title' => 'Giới thiệu', 'slug' => 'gioi-thieu'],
+            ]])
+            ->assertSessionHasNoErrors();
+
+        $page = Page::query()->firstOrFail();
+        $this->assertDatabaseCount('page_translations', 2);
+
+        $this->actingAs($admin, 'web')
+            ->get($this->base().'/'.$page->id.'/edit')
+            ->assertSee('translations[vi][title]', false)
+            ->assertSee('gioi-thieu');
+
+        $this->actingAs($admin, 'web')
+            ->put($this->base().'/'.$page->id, ['translations' => ['en' => $english, 'vi' => $blank]])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('page_translations', 1);
+    }
+
+    public function test_translations_require_the_default_language_and_complete_entries(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin, 'web')
+            ->post($this->base(), ['translations' => ['vi' => ['title' => 'Giới thiệu', 'slug' => 'gioi-thieu']]])
+            ->assertSessionHasErrors('translations.en.title');
+
+        $this->actingAs($admin, 'web')
+            ->post($this->base(), ['translations' => [
+                'en' => ['title' => 'About', 'slug' => 'about'],
+                'vi' => ['content' => '<p>Nội dung</p>'],
+            ]])
+            ->assertSessionHasErrors('translations.vi.title');
+
+        $this->actingAs($admin, 'web')
+            ->post($this->base(), ['translations' => [
+                'en' => ['title' => 'About', 'slug' => 'about'],
+                'vi' => ['title' => 'Giới thiệu', 'slug' => 'about'],
+            ]])
+            ->assertSessionHasErrors('translations.vi.slug');
+
+        $this->assertDatabaseCount('pages', 0);
     }
 
     public function test_super_admin_can_delete_page(): void

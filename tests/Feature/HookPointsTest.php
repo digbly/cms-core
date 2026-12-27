@@ -40,17 +40,20 @@ class HookPointsTest extends FeatureTestCase
     }
 
     /**
-     * @return array<string, string>
+     * @return array<string, mixed>
      */
     protected function pagePayload(): array
     {
-        return ['title' => 'About', 'slug' => 'about', 'content' => '<p>Hello</p>'];
+        return ['translations' => ['en' => ['title' => 'About', 'slug' => 'about', 'content' => '<p>Hello</p>']]];
     }
 
     public function test_modules_can_add_rules_change_data_and_react_to_a_saved_page(): void
     {
         add_filter('page.rules', fn (array $rules): array => $rules + ['subtitle' => ['required', 'string']]);
-        add_filter('page.data', fn (array $data): array => ['title' => 'Filtered'] + $data);
+        add_filter('page.data', fn (array $data): array => array_replace_recursive(
+            $data,
+            ['translations' => ['en' => ['title' => 'Filtered']]]
+        ));
 
         $saved = [];
         add_action('page.created', function (Page $page, array $data) use (&$saved): void {
@@ -71,7 +74,10 @@ class HookPointsTest extends FeatureTestCase
 
     public function test_filtered_content_is_still_sanitized(): void
     {
-        add_filter('page.data', fn (array $data): array => ['content' => '<p>Ok</p><script>x()</script>'] + $data);
+        add_filter('page.data', fn (array $data): array => array_replace_recursive(
+            $data,
+            ['translations' => ['en' => ['content' => '<p>Ok</p><script>x()</script>']]]
+        ));
 
         $this->actingAs($this->admin(), 'web')->post('/admin/pages', $this->pagePayload());
 

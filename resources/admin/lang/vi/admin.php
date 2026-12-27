@@ -325,6 +325,7 @@ return [
             'searchPlaceholder' => 'Tìm trang...',
         ],
         'form' => [
+            'language' => 'Ngôn ngữ',
             'back' => 'Quay lại trang',
             'cancel' => 'Hủy',
             'content' => 'Nội dung',

@@ -7,11 +7,12 @@ use Digbly\Core\Admin\Http\Controllers\Admin\Concerns\AuthorizesAdmin;
 use Digbly\Core\Admin\Http\Requests\Admin\IndexPageRequest;
 use Digbly\Core\Admin\Http\Requests\Admin\PageRequest;
 use Digbly\Core\Admin\Http\Resources\PageResource;
+use Digbly\Core\Blog\Http\Controllers\Concerns\SyncsTranslations;
 use Digbly\Core\Enums\PageStatus;
 use Digbly\Core\Facades\PageTemplate;
 use Digbly\Core\Http\Controllers\Controller;
+use Digbly\Core\Models\Language;
 use Digbly\Core\Models\Pages\Page;
-use Digbly\Core\Support\HtmlSanitizer;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\DB;
 class PageController extends Controller
 {
     use AuthorizesAdmin;
+    use SyncsTranslations;
 
     public function index(IndexPageRequest $request): View
     {
@@ -64,6 +66,7 @@ class PageController extends Controller
             'title' => __('admin.pages.form.createTitle'),
             'page' => null,
             'templates' => $this->templates(),
+            'locales' => $this->locales(),
         ]);
     }
 
@@ -71,15 +74,15 @@ class PageController extends Controller
     {
         return view('admin::pages.form', [
             'title' => __('admin.pages.form.editTitle'),
-            'page' => PageResource::make($page)->resolve(),
+            'page' => PageResource::make($page->load('translations'))->resolve(),
             'templates' => $this->templates(),
+            'locales' => $this->locales(),
         ]);
     }
 
     public function store(PageRequest $request): RedirectResponse
     {
-        // Sanitize after the filter so hooked data cannot bypass the allowlist.
-        $data = $this->sanitizeContent(apply_filters('page.data', $request->validated(), null));
+        $data = apply_filters('page.data', $request->validated(), null);
 
         DB::transaction(function () use ($data): void {
             $page = Page::create([
@@ -87,7 +90,8 @@ class PageController extends Controller
                 'template' => $data['template'] ?? null,
             ]);
 
-            $page->fillTranslation($data['locale'] ?? app()->getLocale(), $data);
+            $this->syncTranslations($page, $data['translations']);
+            $page->unsetRelation('translations');
 
             do_action('page.created', $page, $data);
         });
@@ -97,7 +101,7 @@ class PageController extends Controller
 
     public function update(PageRequest $request, Page $page): RedirectResponse
     {
-        $data = $this->sanitizeContent(apply_filters('page.data', $request->validated(), $page));
+        $data = apply_filters('page.data', $request->validated(), $page);
 
         DB::transaction(function () use ($page, $data): void {
             $page->status = $data['status'] ?? $page->status?->value ?? PageStatus::Published->value;
@@ -108,7 +112,8 @@ class PageController extends Controller
 
             $page->save();
 
-            $page->fillTranslation($data['locale'] ?? app()->getLocale(), $data);
+            $this->syncTranslations($page, $data['translations']);
+            $page->unsetRelation('translations');
 
             do_action('page.updated', $page, $data);
         });
@@ -142,18 +147,12 @@ class PageController extends Controller
     }
 
     /**
-     * Sanitize rich-text content against the shared allowlist before storage so
-     * page HTML cannot execute scripts when rendered publicly.
+     * Site languages, used to build the translation tabs, default first.
      *
-     * @param  array<string, mixed>  $data
-     * @return array<string, mixed>
+     * @return list<string>
      */
-    protected function sanitizeContent(array $data): array
+    protected function locales(): array
     {
-        if (isset($data['content']) && is_string($data['content'])) {
-            $data['content'] = app(HtmlSanitizer::class)->sanitize($data['content']);
-        }
-
-        return $data;
+        return Language::tabCodes() ?: ['en', 'vi'];
     }
 }
