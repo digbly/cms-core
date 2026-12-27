@@ -47,6 +47,7 @@ return [
         'summary' => 'Hiển thị {{from}}-{{to}} trên {{total}} mục',
     ],
     'shell' => [
+        'language' => 'Ngôn ngữ',
         'toggleSidebar' => 'Thu gọn thanh bên',
         'viewSite' => 'Xem trang',
     ],

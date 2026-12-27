@@ -11,6 +11,7 @@ use Digbly\Core\Admin\Enums\SettingPermission;
 use Digbly\Core\Admin\Enums\ThemePermission;
 use Digbly\Core\Admin\Enums\UserPermission;
 use Digbly\Core\Admin\Enums\WidgetPermission;
+use Digbly\Core\Admin\Http\Middleware\SetAdminLocale;
 use Digbly\Core\Admin\Providers\AdminServiceProvider;
 use Digbly\Core\Auth\Providers\AuthServiceProvider;
 use Digbly\Core\Blog\Enums\Permission as BlogPermission;
@@ -173,6 +174,7 @@ class CoreServiceProvider extends ServiceProvider
         $this->callAfterResolving(HttpKernel::class, function (HttpKernel $kernel): void {
             $kernel->appendMiddlewareToGroup('web', AuthenticateSession::class);
             $kernel->appendMiddlewareToGroup('web', ShareAdminViewData::class);
+            $kernel->appendMiddlewareToGroup('web', SetAdminLocale::class);
         });
     }
 

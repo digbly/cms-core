@@ -4,6 +4,7 @@ namespace Digbly\Core\Http\Middleware;
 
 use Closure;
 use Digbly\Core\Facades\Menu;
+use Digbly\Core\Models\Language;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\View;
@@ -27,6 +28,7 @@ class ShareAdminViewData
         View::share([
             'authUser' => fn (): ?array => $this->user($request),
             'adminMenu' => fn (): array => $this->adminMenu($request),
+            'adminLanguages' => fn (): array => Language::query()->orderBy('id')->get(['code', 'name'])->toArray(),
             'adminPrefix' => (string) config('app.admin_prefix', 'admin'),
             'flash' => [
                 'success' => $request->session()->get('success'),

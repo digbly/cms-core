@@ -12,7 +12,7 @@
         ->implode('');
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app('translator')->getLocale()) }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -96,6 +96,8 @@
                             <i data-lucide="external-link" class="h-4 w-4"></i>
                             {{ __('common.shell.viewSite') }}
                         </a>
+
+                        @include('admin::partials.language-switcher')
 
                         <x-ui.theme-toggle />
 

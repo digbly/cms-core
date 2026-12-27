@@ -47,6 +47,7 @@ return [
         'summary' => 'Showing {{from}}-{{to}} of {{total}} items',
     ],
     'shell' => [
+        'language' => 'Language',
         'toggleSidebar' => 'Toggle sidebar',
         'viewSite' => 'View site',
     ],

@@ -12,6 +12,7 @@ use Digbly\Core\Admin\Enums\WidgetPermission;
 use Digbly\Core\Admin\Http\Controllers\Admin\CustomizeController;
 use Digbly\Core\Admin\Http\Controllers\Admin\DashboardController;
 use Digbly\Core\Admin\Http\Controllers\Admin\LanguageController;
+use Digbly\Core\Admin\Http\Controllers\Admin\LocaleController;
 use Digbly\Core\Admin\Http\Controllers\Admin\MediaController;
 use Digbly\Core\Admin\Http\Controllers\Admin\MenuController;
 use Digbly\Core\Admin\Http\Controllers\Admin\PageController;
@@ -41,6 +42,9 @@ Route::middleware(['auth:web'])
         Route::get('/', [DashboardController::class, 'index'])
             ->middleware(RequireAdminPermission::class.':'.DashboardPermission::View->value)
             ->name('admin.dashboard');
+
+        Route::post('locale', [LocaleController::class, 'update'])
+            ->name('admin.locale.update');
 
         Route::middleware(RequireAdminPermission::class.':'.SettingPermission::Manage->value)
             ->prefix('settings')

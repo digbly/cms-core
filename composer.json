@@ -3,6 +3,7 @@
     "description": "Core of Digbly CMS: module loader, registries, facades and shared models.",
     "type": "library",
     "license": "CPAL-1.0",
+    "homepage": "https://digbly.com",
     "require": {
         "php": "^8.2",
         "astrotomic/laravel-translatable": "^11.17",
