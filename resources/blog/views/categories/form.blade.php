@@ -167,14 +167,6 @@
                     }
                 },
 
-                slugify: function (value) {
-                    return String(value || '')
-                        .toLowerCase()
-                        .trim()
-                        .replace(/[^a-z0-9]+/g, '-')
-                        .replace(/(^-|-$)/g, '');
-                },
-
                 handleSubmit: function (event) {
                     if (this.submitting) {
                         event.preventDefault();
@@ -196,14 +188,6 @@
                         var name = nameField ? nameField.value.trim() : '';
                         var slug = slugField ? slugField.value.trim() : '';
                         var description = descriptionField ? descriptionField.value.trim() : '';
-
-                        if (name !== '' && slug === '') {
-                            slug = String(name)
-                                .toLowerCase()
-                                .trim()
-                                .replace(/[^a-z0-9]+/g, '-')
-                                .replace(/(^-|-$)/g, '');
-                        }
 
                         if (nameField) {
                             nameField.value = name;

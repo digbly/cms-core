@@ -10,17 +10,16 @@
     :value="$draft['title']"
     maxlength="255"
     data-field="title"
-    @input="if (! slugTouched) $refs.slug.value = slugify($event.target.value)"
+    data-slug-source
 />
 
 <x-ui.input
     name="{{ $fieldPrefix }}[slug]"
-    x-ref="slug"
     :label="trans_or('admin.pages.form.slug', 'Slug')"
     :value="$draft['slug']"
     maxlength="190"
     data-field="slug"
-    @input="slugTouched = true"
+    data-slug-target
 />
 
 <div>

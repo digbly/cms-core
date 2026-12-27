@@ -270,14 +270,6 @@
                     }
                 },
 
-                slugify: function (value) {
-                    return String(value || '')
-                        .toLowerCase()
-                        .trim()
-                        .replace(/[^a-z0-9]+/g, '-')
-                        .replace(/(^-|-$)/g, '');
-                },
-
                 chooseThumb: function () {
                     var component = this;
 
@@ -317,14 +309,6 @@
                         var slug = slugField ? slugField.value.trim() : '';
                         var description = descriptionField ? descriptionField.value.trim() : '';
                         var content = contentField ? contentField.value.trim() : '';
-
-                        if (title !== '' && slug === '') {
-                            slug = String(title)
-                                .toLowerCase()
-                                .trim()
-                                .replace(/[^a-z0-9]+/g, '-')
-                                .replace(/(^-|-$)/g, '');
-                        }
 
                         if (titleField) {
                             titleField.value = title;

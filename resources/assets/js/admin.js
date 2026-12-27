@@ -5,6 +5,7 @@ import { observeIcons } from './icons';
 import { openMediaPicker, registerMediaPicker } from './media-picker';
 import { registerMediaUploader } from './media-uploader';
 import { initRichEditors } from './ckeditor';
+import { registerSlugFields } from './slug';
 
 const THEME_STORAGE_KEY = 'admin-theme';
 const ALLOWED_THEMES = ['light', 'dark', 'system'];
@@ -109,6 +110,7 @@ Alpine.data('adminShell', () => ({
 
 registerMediaPicker(Alpine);
 registerMediaUploader(Alpine);
+registerSlugFields();
 
 applyTheme(storedTheme());
 

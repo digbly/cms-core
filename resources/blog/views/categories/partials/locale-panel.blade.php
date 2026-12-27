@@ -11,6 +11,7 @@
     :value="$draft['name']"
     :placeholder="trans_or('blog.categories.form.namePlaceholder', 'Category name')"
     data-field="name"
+    data-slug-source
 />
 
 <x-ui.input
@@ -18,7 +19,9 @@
     :label="trans_or('blog.categories.form.slug', 'Slug')"
     :value="$draft['slug']"
     :placeholder="trans_or('blog.categories.form.slugPlaceholder', 'category-slug')"
+    maxlength="190"
     data-field="slug"
+    data-slug-target
 />
 
 <div>

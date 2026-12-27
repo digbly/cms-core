@@ -11,6 +11,7 @@
     :value="$draft['title']"
     :placeholder="trans_or('blog.posts.form.titlePlaceholder', 'Post title')"
     data-field="title"
+    data-slug-source
 />
 
 <x-ui.input
@@ -18,7 +19,9 @@
     :label="trans_or('blog.posts.form.slug', 'Slug')"
     :value="$draft['slug']"
     :placeholder="trans_or('blog.posts.form.slugPlaceholder', 'post-slug')"
+    maxlength="190"
     data-field="slug"
+    data-slug-target
 />
 
 <div>

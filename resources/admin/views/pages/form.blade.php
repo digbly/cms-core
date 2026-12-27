@@ -34,23 +34,6 @@
     <div
         x-data="{
             activeLocale: @js($activeLocale),
-            slugify(value) {
-                return (value || '')
-                    .toLowerCase()
-                    .trim()
-                    .replace(/[^a-z0-9]+/g, '-')
-                    .replace(/(^-|-$)/g, '');
-            },
-            prepareSubmit() {
-                this.$root.querySelectorAll('[data-locale-panel]').forEach((panel) => {
-                    const title = panel.querySelector('[data-field=title]');
-                    const slug = panel.querySelector('[data-field=slug]');
-
-                    if (title && slug && !slug.value.trim()) {
-                        slug.value = this.slugify(title.value);
-                    }
-                });
-            },
         }"
     >
         <div class="mb-6 flex flex-col gap-3">
@@ -72,7 +55,6 @@
                 action="{{ $isEdit ? route('admin.pages.update', ['page' => $page['id']]) : route('admin.pages.store') }}"
                 class="space-y-6"
                 novalidate
-                @submit="prepareSubmit()"
             >
                 @csrf
                 @if ($isEdit)
@@ -108,7 +90,6 @@
                                 data-locale-panel="{{ $locale }}"
                                 x-show="activeLocale === @js($locale)"
                                 @if ($activeLocale !== $locale) x-cloak @endif
-                                x-data="{ slugTouched: @js($drafts[$locale]['slug'] !== '') }"
                                 class="space-y-4"
                             >
                                 @include('admin::pages.partials.locale-panel', [
