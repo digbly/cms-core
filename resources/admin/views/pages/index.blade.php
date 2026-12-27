@@ -3,43 +3,12 @@
 @section('content')
     @php
         $rows = $pages->items();
-        $formFields = ['title', 'slug', 'content', 'description', 'status', 'template', 'locale'];
-        $hasFormErrors = $errors->hasAny($formFields);
-        $initialEditing = null;
-
-        // Reopen the create/edit modal when validation fails so the inline
-        // errors and the old input stay visible.
-        if ($hasFormErrors && old('page_id')) {
-            $pageId = (string) old('page_id');
-
-            foreach ($rows as $row) {
-                if ((string) $row['id'] === $pageId) {
-                    $initialEditing = $row;
-                    break;
-                }
-            }
-
-            if ($initialEditing === null) {
-                $initialEditing = [
-                    'id' => $pageId,
-                    'title' => old('title', ''),
-                    'slug' => old('slug', ''),
-                    'content' => old('content', ''),
-                    'description' => old('description', ''),
-                    'status' => old('status', 'published'),
-                    'template' => old('template', ''),
-                    'created_at' => null,
-                ];
-            }
-        }
-
-        $initialStatus = old('status', 'published');
-        $initialStatus = in_array($initialStatus, ['published', 'draft'], true) ? $initialStatus : 'published';
 
         $deleteMessage = trans_or(
             'admin.pages.deleteDialog.description',
             'Are you sure you want to delete this page? This cannot be undone.'
         );
+        [$deleteBefore, $deleteAfter] = array_pad(explode('{{name}}', $deleteMessage, 2), 2, '');
 
         $emptyTitle = trans_or('admin.pages.empty', 'No pages found.');
         $emptyHint = trans_or('admin.pages.emptyHint', 'Create your first page to get started.');
@@ -49,79 +18,10 @@
 
     <div
         x-data="{
-            formOpen: @js($hasFormErrors),
-            editing: @js($initialEditing),
             deleteTarget: null,
-            slugTouched: @js($initialEditing !== null),
-            createUrl: @js(route('admin.pages.store')),
-            updateUrlTemplate: @js(route('admin.pages.update', ['page' => '__PAGE__'])),
             deleteUrlTemplate: @js(route('admin.pages.destroy', ['page' => '__PAGE__'])),
-            deleteMessage: @js($deleteMessage),
-            createTitle: @js(trans_or('admin.pages.form.createTitle', 'Create page')),
-            editTitle: @js(trans_or('admin.pages.form.editTitle', 'Edit page')),
-            createLabel: @js(trans_or('admin.pages.form.create', 'Create')),
-            saveLabel: @js(trans_or('admin.pages.form.save', 'Save')),
             urlFor(template, id) {
                 return template.replace('__PAGE__', encodeURIComponent(id));
-            },
-            slugify(value) {
-                return (value || '')
-                    .toLowerCase()
-                    .trim()
-                    .replace(/[^a-z0-9]+/g, '-')
-                    .replace(/(^-|-$)/g, '');
-            },
-            setEditor(html) {
-                if (window.RichEditor) {
-                    window.RichEditor.set('#page-content', html ?? '');
-                }
-            },
-            openCreate() {
-                this.editing = null;
-                this.slugTouched = false;
-
-                if (this.$refs.titleInput) this.$refs.titleInput.value = '';
-                if (this.$refs.slugInput) this.$refs.slugInput.value = '';
-                if (this.$refs.descriptionInput) this.$refs.descriptionInput.value = '';
-                if (this.$refs.statusInput) this.$refs.statusInput.value = 'published';
-                if (this.$refs.templateInput) this.$refs.templateInput.value = '';
-
-                this.setEditor('');
-                this.formOpen = true;
-            },
-            openEdit(page) {
-                this.editing = page;
-                this.slugTouched = true;
-
-                if (this.$refs.titleInput) this.$refs.titleInput.value = page.title ?? '';
-                if (this.$refs.slugInput) this.$refs.slugInput.value = page.slug ?? '';
-                if (this.$refs.descriptionInput) this.$refs.descriptionInput.value = page.description ?? '';
-                if (this.$refs.statusInput) this.$refs.statusInput.value = page.status ?? 'published';
-                if (this.$refs.templateInput) this.$refs.templateInput.value = page.template ?? '';
-
-                this.setEditor(page.content ?? '');
-                this.formOpen = true;
-            },
-            closeForm() {
-                this.formOpen = false;
-            },
-            onTitleInput(event) {
-                if (this.editing || this.slugTouched) {
-                    return;
-                }
-
-                if (this.$refs.slugInput) {
-                    this.$refs.slugInput.value = this.slugify(event.target.value);
-                }
-            },
-            prepareSubmit() {
-                if (this.editing || !this.$refs.slugInput) {
-                    return;
-                }
-
-                if (!this.$refs.slugInput.value.trim()) {
-                    this.$refs.slugInput.value = this.slugify(this.$refs.titleInput ? this.$refs.titleInput.value : '');
-                }
             },
             askDelete(page) {
                 this.deleteTarget = page;
@@ -130,7 +30,7 @@
                 this.deleteTarget = null;
             },
         }"
-        @keydown.escape.window="if (deleteTarget) closeDelete(); else if (formOpen) closeForm();"
+        @keydown.escape.window="if (deleteTarget) closeDelete();"
     >
         <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div class="min-w-0">
@@ -140,7 +40,7 @@
 
             @if ($abilities['create'])
                 <div class="flex flex-wrap items-center gap-2">
-                    <x-ui.button icon="plus" @click="openCreate()">
+                    <x-ui.button icon="plus" :href="route('admin.pages.create')">
                         {{ trans_or('admin.pages.addPage', 'Add page') }}
                     </x-ui.button>
                 </div>
@@ -208,15 +108,14 @@
                                 <td class="px-4 py-3">
                                     <div class="flex justify-end gap-0.5">
                                         @if ($abilities['update'])
-                                            <button
-                                                type="button"
+                                            <a
+                                                href="{{ route('admin.pages.edit', ['page' => $page['id']]) }}"
                                                 title="{{ trans_or('admin.pages.form.editTitle', 'Edit page') }}"
                                                 aria-label="{{ trans_or('admin.pages.form.editTitle', 'Edit page') }}"
-                                                @click="openEdit(@js($page))"
-                                                class="{{ $actionButton }}"
+                                                class="{{ $actionButton }} inline-flex"
                                             >
                                                 <i data-lucide="pencil" class="h-4 w-4"></i>
-                                            </button>
+                                            </a>
                                         @endif
                                         @if ($abilities['delete'])
                                             <button
@@ -254,113 +153,6 @@
             <x-ui.pagination :paginator="$pages" class="border-t border-slate-100 dark:border-white/[0.06]" />
         </x-ui.card>
 
-        {{-- Create / edit modal --}}
-        <div
-            x-show="formOpen"
-            x-cloak
-            class="fixed inset-0 z-50 flex items-center justify-center p-4"
-            @keydown.escape.window="closeForm()"
-        >
-            <div class="absolute inset-0 bg-slate-950/50 backdrop-blur-sm" @click="closeForm()"></div>
-
-            <div
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="page-form-title"
-                class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xl shadow-slate-900/20 dark:border-white/10 dark:bg-slate-900 dark:shadow-black/50"
-            >
-                <div class="mb-4 flex items-center justify-between">
-                    <h2 id="page-form-title" class="text-lg font-semibold tracking-tight text-slate-900 dark:text-white" x-text="editing ? editTitle : createTitle">{{ trans_or('admin.pages.form.createTitle', 'Create page') }}</h2>
-                    <button type="button" @click="closeForm()" aria-label="Close" class="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800">
-                        <i data-lucide="x" class="h-5 w-5"></i>
-                    </button>
-                </div>
-
-                <form method="POST" :action="editing ? urlFor(updateUrlTemplate, editing.id) : createUrl" class="space-y-4" novalidate @submit="prepareSubmit()">
-                    @csrf
-                    <input type="hidden" name="_method" value="PUT" :disabled="!editing" />
-                    <input type="hidden" name="page_id" :value="editing ? editing.id : ''" />
-                    <input type="hidden" name="locale" value="{{ $locale }}" />
-
-                    <x-ui.input
-                        name="title"
-                        x-ref="titleInput"
-                        :label="trans_or('admin.pages.form.title', 'Title')"
-                        :value="old('title', '')"
-                        maxlength="255"
-                        required
-                        @input="onTitleInput($event)"
-                    />
-
-                    <x-ui.input
-                        name="slug"
-                        x-ref="slugInput"
-                        :label="trans_or('admin.pages.form.slug', 'Slug')"
-                        :value="old('slug', '')"
-                        maxlength="190"
-                        required
-                        @input="slugTouched = true"
-                    />
-
-                    <div>
-                        <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                            {{ trans_or('admin.pages.form.content', 'Content') }}
-                        </label>
-
-                        <x-ui.rich-text-editor
-                            id="page-content"
-                            name="content"
-                            :value="old('content', '')"
-                            media
-                            :media-label="trans_or('admin.media.insertImage', 'Insert image')"
-                        />
-
-                        @if ($errors->first('content'))
-                            <p class="mt-1 text-xs text-rose-500">{{ $errors->first('content') }}</p>
-                        @endif
-                    </div>
-
-                    <x-ui.input
-                        name="description"
-                        x-ref="descriptionInput"
-                        :label="trans_or('admin.pages.form.description', 'Description')"
-                        :value="old('description', '')"
-                        maxlength="500"
-                    />
-
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <x-ui.select
-                            name="status"
-                            x-ref="statusInput"
-                            :label="trans_or('admin.pages.form.status', 'Status')"
-                        >
-                            <option value="published" @selected($initialStatus === 'published')>{{ trans_or('admin.pages.status.published', 'Published') }}</option>
-                            <option value="draft" @selected($initialStatus === 'draft')>{{ trans_or('admin.pages.status.draft', 'Draft') }}</option>
-                        </x-ui.select>
-
-                        <x-ui.input
-                            name="template"
-                            x-ref="templateInput"
-                            :label="trans_or('admin.pages.form.template', 'Template')"
-                            :value="old('template', '')"
-                            placeholder="landing"
-                            maxlength="100"
-                        />
-                    </div>
-
-                    <div class="flex justify-end gap-3 pt-2">
-                        <x-ui.button variant="outline" @click="closeForm()">
-                            {{ trans_or('admin.pages.form.cancel', 'Cancel') }}
-                        </x-ui.button>
-                        <x-ui.button type="submit">
-                            <span x-show="!editing">{{ trans_or('admin.pages.form.create', 'Create') }}</span>
-                            <span x-show="editing" x-cloak>{{ trans_or('admin.pages.form.save', 'Save') }}</span>
-                        </x-ui.button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
         {{-- Delete confirmation --}}
         <div
             x-show="deleteTarget !== null"
@@ -383,7 +175,9 @@
                     </button>
                 </div>
 
-                <p class="mb-5 text-sm text-slate-600 dark:text-slate-300" x-text="deleteMessage.replace(/\{\{name\}\}/g, deleteTarget ? deleteTarget.title : '')"></p>
+                <p class="mb-5 text-sm text-slate-600 dark:text-slate-300">
+                    {{ $deleteBefore }}<span x-text="deleteTarget ? deleteTarget.title : ''"></span>{{ $deleteAfter }}
+                </p>
 
                 <div class="flex justify-end gap-2">
                     <x-ui.button variant="secondary" @click="closeDelete()">

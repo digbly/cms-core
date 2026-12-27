@@ -262,6 +262,7 @@ return [
             'searchPlaceholder' => 'Search pages...',
         ],
         'form' => [
+            'back' => 'Back to pages',
             'cancel' => 'Cancel',
             'content' => 'Content',
             'create' => 'Create page',

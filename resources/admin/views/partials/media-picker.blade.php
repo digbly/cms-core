@@ -13,7 +13,7 @@
         role="dialog"
         aria-modal="true"
         aria-label="Insert media"
-        class="relative flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xl shadow-slate-900/20 dark:border-white/10 dark:bg-slate-900 dark:shadow-black/50"
+        class="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xl shadow-slate-900/20 dark:border-white/10 dark:bg-slate-900 dark:shadow-black/50"
     >
         <div class="mb-4 flex items-center justify-between">
             <h2 class="text-lg font-semibold tracking-tight text-slate-900 dark:text-white">{{ __('admin.media.picker.title') }}</h2>
@@ -36,7 +36,7 @@
                 />
             </div>
 
-            <div class="max-h-80 overflow-y-auto">
+            <div class="max-h-[60vh] overflow-y-auto">
                 <div x-show="loading" class="flex items-center justify-center py-12 text-slate-400">
                     <i data-lucide="loader-2" class="h-5 w-5 animate-spin"></i>
                 </div>
@@ -51,14 +51,14 @@
                     <p class="text-sm">{{ __('admin.media.picker.empty') }}</p>
                 </div>
 
-                <div x-show="!loading && !error && items.length > 0" class="grid grid-cols-3 gap-3 sm:grid-cols-4">
+                <div x-show="!loading && !error && items.length > 0" class="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5">
                     <template x-for="item in items" :key="item.id">
                         <button
                             type="button"
                             @click="select(item)"
                             class="overflow-hidden rounded-lg border border-slate-200 text-left transition hover:border-indigo-500 dark:border-slate-700"
                         >
-                            <span class="flex h-20 items-center justify-center bg-slate-50 dark:bg-slate-800/60">
+                            <span class="flex h-24 items-center justify-center bg-slate-50 dark:bg-slate-800/60">
                                 <template x-if="item.is_image && item.url">
                                     <img :src="item.thumb_url || item.url" :alt="item.title || item.file_name || ''" class="h-full w-full object-cover" />
                                 </template>

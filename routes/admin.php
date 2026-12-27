@@ -85,9 +85,15 @@ Route::middleware(['auth:web'])
             Route::get('/', [PageController::class, 'index'])
                 ->middleware(RequireAdminPermission::class.':'.PagePermission::View->value)
                 ->name('index');
+            Route::get('create', [PageController::class, 'create'])
+                ->middleware(RequireAdminPermission::class.':'.PagePermission::Create->value)
+                ->name('create');
             Route::post('/', [PageController::class, 'store'])
                 ->middleware(RequireAdminPermission::class.':'.PagePermission::Create->value)
                 ->name('store');
+            Route::get('{page}/edit', [PageController::class, 'edit'])
+                ->middleware(RequireAdminPermission::class.':'.PagePermission::Update->value)
+                ->name('edit');
             Route::put('{page}', [PageController::class, 'update'])
                 ->middleware(RequireAdminPermission::class.':'.PagePermission::Update->value)
                 ->name('update');

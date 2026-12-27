@@ -54,6 +54,22 @@ class PageController extends Controller
         ]);
     }
 
+    public function create(): View
+    {
+        return view('admin::pages.form', [
+            'title' => __('admin.pages.form.createTitle'),
+            'page' => null,
+        ]);
+    }
+
+    public function edit(Page $page): View
+    {
+        return view('admin::pages.form', [
+            'title' => __('admin.pages.form.editTitle'),
+            'page' => PageResource::make($page)->resolve(),
+        ]);
+    }
+
     public function store(PageRequest $request): RedirectResponse
     {
         $data = $request->validated();

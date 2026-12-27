@@ -47,18 +47,40 @@ class PagePageTest extends FeatureTestCase
                 && array_key_exists('status', $filters))
             ->assertSee(__('admin.pages.title'))
             ->assertSee(trans_or('admin.pages.addPage', 'Add page'))
+            ->assertSee(route('admin.pages.create'), false);
+    }
+
+    public function test_super_admin_can_view_create_page_form(): void
+    {
+        $this->actingAs($this->admin(), 'web')
+            ->get($this->base().'/create')
+            ->assertOk()
+            ->assertViewIs('admin::pages.form')
             ->assertSee(route('admin.pages.store'), false);
     }
 
-    public function test_failed_page_update_repopulates_old_input_and_reopens_the_form_modal(): void
+    public function test_super_admin_can_view_edit_page_form(): void
+    {
+        $page = Page::create(['status' => PageStatus::Draft->value]);
+        $page->fillTranslation('en', ['title' => 'Original', 'slug' => 'original', 'content' => '<p>old</p>', 'description' => 'Desc']);
+
+        $this->actingAs($this->admin(), 'web')
+            ->get($this->base().'/'.$page->id.'/edit')
+            ->assertOk()
+            ->assertViewIs('admin::pages.form')
+            ->assertSee('Original')
+            ->assertSee('original')
+            ->assertSee(route('admin.pages.update', ['page' => $page->id]), false);
+    }
+
+    public function test_failed_page_update_redirects_back_with_old_input(): void
     {
         $admin = $this->admin();
         $page = Page::create(['status' => PageStatus::Draft->value]);
         $page->fillTranslation('en', ['title' => 'Original', 'slug' => 'original', 'content' => '<p>old</p>', 'description' => null]);
 
         $this->actingAs($admin, 'web')
-            ->from($this->base())
-            ->followingRedirects()
+            ->from($this->base().'/'.$page->id.'/edit')
             ->put($this->base().'/'.$page->id, [
                 'title' => 'Edited Title',
                 'slug' => 'edited-title',
@@ -67,17 +89,9 @@ class PagePageTest extends FeatureTestCase
                 'status' => 'draft',
                 'template' => 'landing',
                 'locale' => 'en',
-                'page_id' => $page->id,
             ])
-            ->assertOk()
-            ->assertViewIs('admin::pages.index')
-            ->assertSee('Edited Title')
-            ->assertSee('edited-title')
-            ->assertSee('&lt;p&gt;edited body&lt;/p&gt;', false)
-            ->assertSee('landing')
-            ->assertSee(__('validation.max.string', ['attribute' => 'description', 'max' => 500]))
-            ->assertSee('formOpen: true', false)
-            ->assertSee('editing: JSON.parse', false);
+            ->assertRedirect($this->base().'/'.$page->id.'/edit')
+            ->assertSessionHasErrors('description');
 
         $this->assertSame('Original', $page->fresh()->translate('en')->title);
     }

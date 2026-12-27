@@ -262,6 +262,7 @@ return [
             'searchPlaceholder' => 'Tìm trang...',
         ],
         'form' => [
+            'back' => 'Quay lại trang',
             'cancel' => 'Hủy',
             'content' => 'Nội dung',
             'create' => 'Tạo trang',
