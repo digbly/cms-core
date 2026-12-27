@@ -23,6 +23,8 @@
             })();
         </script>
 
+        @include('core::favicon')
+
         @include('core::assets')
     </head>
     <body class="font-sans antialiased">
@@ -32,11 +34,8 @@
             </div>
 
             <div class="mx-auto w-full max-w-md">
-                <a href="{{ url('/') }}" class="mb-6 flex items-center justify-center gap-2">
-                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 text-white shadow-lg shadow-indigo-500/30">
-                        <i data-lucide="sparkles" class="h-5 w-5"></i>
-                    </span>
-                    <span class="text-lg font-extrabold tracking-tight">Admin</span>
+                <a href="{{ url('/') }}" class="mb-6 flex items-center justify-center">
+                    <x-ui.brand-logo class="h-10 w-auto" />
                 </a>
 
                 @if ($title)

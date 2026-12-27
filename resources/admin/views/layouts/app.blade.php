@@ -32,6 +32,8 @@
             })();
         </script>
 
+        @include('core::favicon')
+
         @include('core::assets')
     </head>
     <body class="font-sans antialiased">
@@ -45,12 +47,9 @@
                 :class="collapsed ? 'lg:w-20' : 'lg:w-64'"
             >
                 <a href="{{ admin_url() }}" class="flex h-16 items-center gap-3 px-4" :class="collapsed ? 'justify-center px-0' : ''">
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 text-white shadow-lg shadow-indigo-500/30">
-                        <i data-lucide="sparkles" class="h-5 w-5"></i>
-                    </span>
+                    <x-ui.brand-mark class="h-9 w-9 shrink-0" x-show="collapsed" x-cloak />
                     <span class="min-w-0" x-show="!collapsed">
-                        <span class="block truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white">{{ __('common.layout.brand') }}</span>
-                        <span class="block truncate text-[11px] font-medium text-slate-400">{{ __('common.brandDesc') }}</span>
+                        <x-ui.brand-logo class="h-8 w-auto" />
                     </span>
                 </a>
 
@@ -197,12 +196,7 @@
                     @keydown.escape.window="mobileOpen = false"
                 >
                     <div class="flex h-16 items-center justify-between px-4">
-                        <span class="flex items-center gap-2 text-sm font-bold tracking-tight">
-                            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-tr from-indigo-600 to-violet-500 text-white">
-                                <i data-lucide="sparkles" class="h-4 w-4"></i>
-                            </span>
-                            {{ __('common.layout.brand') }}
-                        </span>
+                        <x-ui.brand-logo class="h-8 w-auto" />
                         <button
                             type="button"
                             @click="mobileOpen = false"

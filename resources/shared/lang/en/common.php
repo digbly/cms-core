@@ -8,11 +8,11 @@ return [
         'title' => 'Access denied',
     ],
     'layout' => [
-        'brand' => 'SiteStore',
+        'brand' => 'Digbly',
         'brandDesc' => 'Intelligent Website Engine',
         'brandTag' => 'AI',
         'footer' => [
-            'copyright' => '© 2026 SiteStore AI. All rights reserved.',
+            'copyright' => '© 2026 Digbly. All rights reserved.',
             'privacy' => 'Privacy Policy',
             'support' => 'Help & Support',
             'terms' => 'Terms of Service',
@@ -29,7 +29,7 @@ return [
         ],
         'testimonial' => [
             'author' => 'Alex Tran',
-            'quote' => 'SiteStore AI reduced our landing page delivery time from 3 weeks to under 15 minutes.',
+            'quote' => 'Digbly reduced our landing page delivery time from 3 weeks to under 15 minutes.',
             'role' => 'Head of Growth at TechWave',
         ],
         'themeToggle' => [

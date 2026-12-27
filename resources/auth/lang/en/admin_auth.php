@@ -35,7 +35,7 @@ return [
         'passwordPlaceholder' => '••••••••',
         'rememberMe' => 'Remember me',
         'submit' => 'Sign In',
-        'subtitle' => 'Enter your credentials to access your SiteStore AI workspace',
+        'subtitle' => 'Enter your credentials to access your Digbly workspace',
         'title' => 'Welcome back',
     ],
     'oauth' => [
@@ -119,7 +119,7 @@ return [
             'weak' => 'Weak',
         ],
         'submit' => 'Create Free Account',
-        'subtitle' => 'Start generating AI-powered websites with SiteStore AI',
+        'subtitle' => 'Start generating AI-powered websites with Digbly',
         'terms' => 'Terms of Service',
         'title' => 'Create an account',
     ],

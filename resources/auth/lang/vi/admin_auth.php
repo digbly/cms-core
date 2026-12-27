@@ -35,7 +35,7 @@ return [
         'passwordPlaceholder' => '••••••••',
         'rememberMe' => 'Ghi nhớ đăng nhập',
         'submit' => 'Đăng nhập',
-        'subtitle' => 'Nhập thông tin đăng nhập để truy cập workspace SiteStore AI',
+        'subtitle' => 'Nhập thông tin đăng nhập để truy cập workspace Digbly',
         'title' => 'Chào mừng trở lại',
     ],
     'oauth' => [
@@ -119,7 +119,7 @@ return [
             'weak' => 'Yếu',
         ],
         'submit' => 'Tạo tài khoản miễn phí',
-        'subtitle' => 'Bắt đầu tạo trang web AI với SiteStore AI',
+        'subtitle' => 'Bắt đầu tạo trang web AI với Digbly',
         'terms' => 'Điều khoản dịch vụ',
         'title' => 'Tạo tài khoản',
     ],

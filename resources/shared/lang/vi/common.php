@@ -8,11 +8,11 @@ return [
         'title' => 'Không có quyền truy cập',
     ],
     'layout' => [
-        'brand' => 'SiteStore',
+        'brand' => 'Digbly',
         'brandDesc' => 'Trí tuệ nhân tạo tạo Website',
         'brandTag' => 'AI',
         'footer' => [
-            'copyright' => '© 2026 SiteStore AI. Bảo lưu mọi quyền.',
+            'copyright' => '© 2026 Digbly. Bảo lưu mọi quyền.',
             'privacy' => 'Chính sách bảo mật',
             'support' => 'Trợ giúp & Hỗ trợ',
             'terms' => 'Điều khoản dịch vụ',
@@ -29,7 +29,7 @@ return [
         ],
         'testimonial' => [
             'author' => 'Alex Tran',
-            'quote' => 'SiteStore AI đã giảm thời gian giao landing page từ 3 tuần xuống dưới 15 phút.',
+            'quote' => 'Digbly đã giảm thời gian giao landing page từ 3 tuần xuống dưới 15 phút.',
             'role' => 'Trưởng phòng Phát triển tại TechWave',
         ],
         'themeToggle' => [
