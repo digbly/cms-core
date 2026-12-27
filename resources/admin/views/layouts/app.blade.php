@@ -29,6 +29,14 @@
                     root.classList.toggle('dark', dark);
                     root.style.colorScheme = dark ? 'dark' : 'light';
                 } catch (e) {}
+
+                // Applied before first paint so the sidebar never animates on page load.
+                try {
+                    document.documentElement.classList.toggle(
+                        'sidebar-collapsed',
+                        localStorage.getItem('admin-sidebar-collapsed') === '1'
+                    );
+                } catch (e) {}
             })();
         </script>
 
@@ -43,12 +51,11 @@
             class="min-h-screen bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100"
         >
             <aside
-                class="fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-slate-200/70 bg-white/80 backdrop-blur-xl transition-[width] duration-200 dark:border-white/10 dark:bg-slate-950/80 lg:flex"
-                :class="collapsed ? 'lg:w-20' : 'lg:w-64'"
+                class="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-slate-200/70 bg-white/80 backdrop-blur-xl transition-[width] duration-200 dark:border-white/10 dark:bg-slate-950/80 lg:flex lg:sidebar-collapsed:w-20"
             >
-                <a href="{{ admin_url() }}" class="flex h-16 items-center gap-3 px-4" :class="collapsed ? 'justify-center px-0' : ''">
-                    <x-ui.brand-mark class="h-9 w-9 shrink-0" x-show="collapsed" x-cloak />
-                    <span class="min-w-0" x-show="!collapsed">
+                <a href="{{ admin_url() }}" class="flex h-16 items-center gap-3 px-4 lg:sidebar-collapsed:justify-center lg:sidebar-collapsed:px-0">
+                    <x-ui.brand-mark class="hidden h-9 w-9 shrink-0 lg:sidebar-collapsed:block" />
+                    <span class="min-w-0 lg:sidebar-collapsed:hidden">
                         <x-ui.brand-logo class="h-8 w-auto" />
                     </span>
                 </a>
@@ -56,7 +63,7 @@
                 @include('admin::partials.sidebar', ['menu' => $menu, 'base' => $base])
             </aside>
 
-            <div class="transition-[padding] duration-200" :class="collapsed ? 'lg:pl-20' : 'lg:pl-64'">
+            <div class="transition-[padding] duration-200 lg:pl-64 lg:sidebar-collapsed:pl-20">
                 <header class="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-slate-200/70 bg-white/80 px-4 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/70 sm:px-6">
                     <div class="flex items-center gap-2">
                         <button
@@ -74,8 +81,8 @@
                             @click="toggleCollapsed()"
                             aria-label="{{ __('common.shell.toggleSidebar') }}"
                         >
-                            <span x-show="collapsed"><i data-lucide="chevrons-right" class="h-5 w-5"></i></span>
-                            <span x-show="!collapsed"><i data-lucide="panel-left" class="h-5 w-5"></i></span>
+                            <span class="hidden lg:sidebar-collapsed:inline"><i data-lucide="chevrons-right" class="h-5 w-5"></i></span>
+                            <span class="lg:sidebar-collapsed:hidden"><i data-lucide="panel-left" class="h-5 w-5"></i></span>
                         </button>
                     </div>
 

@@ -47,21 +47,19 @@
                             href="{{ admin_url(ltrim($item['to'], '/')) }}"
                             :title="collapsed ? @js($item['label']) : null"
                             :aria-label="collapsed ? @js($item['label']) : null"
-                            class="flex flex-1 items-center gap-3 rounded-xl px-3 py-2"
-                            :class="collapsed ? 'justify-center px-0' : ''"
+                            class="flex flex-1 items-center gap-3 rounded-xl px-3 py-2 lg:sidebar-collapsed:justify-center lg:sidebar-collapsed:px-0"
                         >
                             <i data-lucide="{{ $item['icon'] ?? 'circle' }}" class="h-4.5 w-4.5 shrink-0"></i>
-                            <span class="truncate" x-show="!collapsed">{{ $item['label'] }}</span>
+                            <span class="truncate lg:sidebar-collapsed:hidden">{{ $item['label'] }}</span>
                         </a>
                     @else
                         <button
                             type="button"
                             @click="if (collapsed) { $dispatch('expand-sidebar'); open = true; } else { open = !open; }"
-                            class="flex flex-1 items-center gap-3 rounded-xl px-3 py-2 text-left"
-                            :class="collapsed ? 'justify-center px-0' : ''"
+                            class="flex flex-1 items-center gap-3 rounded-xl px-3 py-2 text-left lg:sidebar-collapsed:justify-center lg:sidebar-collapsed:px-0"
                         >
                             <i data-lucide="{{ $item['icon'] ?? 'circle' }}" class="h-4.5 w-4.5 shrink-0"></i>
-                            <span class="truncate" x-show="!collapsed">{{ $item['label'] }}</span>
+                            <span class="truncate lg:sidebar-collapsed:hidden">{{ $item['label'] }}</span>
                         </button>
                     @endif
 
@@ -71,8 +69,7 @@
                             @click="open = !open"
                             aria-label="Toggle group"
                             :aria-expanded="open.toString()"
-                            class="mr-1 rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
-                            x-show="!collapsed"
+                            class="mr-1 rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 lg:sidebar-collapsed:hidden"
                         >
                             <span class="inline-flex transition" :class="open ? 'rotate-180' : ''">
                                 <i data-lucide="chevron-down" class="h-4 w-4"></i>
@@ -82,7 +79,7 @@
                 </div>
 
                 @if ($hasChildren)
-                    <ul x-show="open && !collapsed" x-cloak class="mt-1 ml-4 space-y-0.5 border-l border-slate-200 pl-3 dark:border-white/10">
+                    <ul x-show="open" x-cloak class="mt-1 ml-4 space-y-0.5 border-l border-slate-200 pl-3 dark:border-white/10 lg:sidebar-collapsed:hidden">
                         @foreach ($item['children'] as $child)
                             @php $isChildActive = $isActive($child['to'] ?? null); @endphp
                             <li>
