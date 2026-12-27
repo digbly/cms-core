@@ -273,6 +273,7 @@ return [
             'slug' => 'Slug',
             'status' => 'Status',
             'template' => 'Template',
+            'templateNone' => '— No template —',
             'title' => 'Title',
             'titleRequired' => 'Title is required.',
         ],

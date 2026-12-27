@@ -8,6 +8,7 @@ use Digbly\Core\Admin\Http\Requests\Admin\IndexPageRequest;
 use Digbly\Core\Admin\Http\Requests\Admin\PageRequest;
 use Digbly\Core\Admin\Http\Resources\PageResource;
 use Digbly\Core\Enums\PageStatus;
+use Digbly\Core\Facades\PageTemplate;
 use Digbly\Core\Http\Controllers\Controller;
 use Digbly\Core\Models\Pages\Page;
 use Digbly\Core\Support\HtmlSanitizer;
@@ -59,6 +60,7 @@ class PageController extends Controller
         return view('admin::pages.form', [
             'title' => __('admin.pages.form.createTitle'),
             'page' => null,
+            'templates' => $this->templates(),
         ]);
     }
 
@@ -67,6 +69,7 @@ class PageController extends Controller
         return view('admin::pages.form', [
             'title' => __('admin.pages.form.editTitle'),
             'page' => PageResource::make($page)->resolve(),
+            'templates' => $this->templates(),
         ]);
     }
 
@@ -108,6 +111,20 @@ class PageController extends Controller
         $page->delete();
 
         return back()->with('success', __('admin.pages.notices.deleted'));
+    }
+
+    /**
+     * @return array<int, array{key: string, label: string}>
+     */
+    protected function templates(): array
+    {
+        return PageTemplate::all()
+            ->map(fn ($template, string $key): array => [
+                'key' => $key,
+                'label' => (string) $template->get('label', $key),
+            ])
+            ->values()
+            ->all();
     }
 
     /**

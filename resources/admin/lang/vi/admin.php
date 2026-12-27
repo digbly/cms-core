@@ -273,6 +273,7 @@ return [
             'slug' => 'Đường dẫn',
             'status' => 'Trạng thái',
             'template' => 'Mẫu',
+            'templateNone' => '— Không dùng mẫu —',
             'title' => 'Tiêu đề',
             'titleRequired' => 'Vui lòng nhập tiêu đề.',
         ],

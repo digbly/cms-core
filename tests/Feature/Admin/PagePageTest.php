@@ -4,6 +4,7 @@ namespace Digbly\Core\Tests\Feature\Admin;
 
 use Digbly\Core\Auth\Models\User;
 use Digbly\Core\Enums\PageStatus;
+use Digbly\Core\Facades\PageTemplate;
 use Digbly\Core\Models\Pages\Page;
 use Digbly\Core\Tests\FeatureTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -57,6 +58,20 @@ class PagePageTest extends FeatureTestCase
             ->assertOk()
             ->assertViewIs('admin::pages.form')
             ->assertSee(route('admin.pages.store'), false);
+    }
+
+    public function test_create_page_form_lists_registered_templates(): void
+    {
+        PageTemplate::make('landing', fn () => ['label' => 'Landing', 'blocks' => ['content' => 'Content']]);
+
+        $this->actingAs($this->admin(), 'web')
+            ->get($this->base().'/create')
+            ->assertOk()
+            ->assertViewHas('templates', fn (array $templates): bool => $templates === [
+                ['key' => 'landing', 'label' => 'Landing'],
+            ])
+            ->assertSee('<option value="landing"', false)
+            ->assertSee('Landing');
     }
 
     public function test_super_admin_can_view_edit_page_form(): void
