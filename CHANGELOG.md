@@ -3,6 +3,11 @@
 All notable changes to `digbly/core` are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-12-27
+
+- Limit admin forms to default locale in single-language mode
+- Add admin interface language switcher
+
 ## [1.1.0] - 2026-12-27
 
 - Add github:release command to publish GitHub releases
@@ -47,5 +52,6 @@ First stable release.
 
 - The package is licensed under CPAL-1.0 instead of MIT.
 
+[1.1.1]: https://github.com/digbly/cms-core/releases/tag/v1.1.1
 [1.1.0]: https://github.com/digbly/cms-core/releases/tag/v1.1.0
 [1.0.0]: https://github.com/digbly/cms-core/releases/tag/v1.0.0
