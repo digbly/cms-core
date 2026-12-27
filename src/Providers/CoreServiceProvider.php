@@ -16,6 +16,7 @@ use Digbly\Core\Auth\Providers\AuthServiceProvider;
 use Digbly\Core\Blog\Enums\Permission as BlogPermission;
 use Digbly\Core\Blog\Providers\BlogServiceProvider;
 use Digbly\Core\Console\Commands\CreateUserCommand;
+use Digbly\Core\Console\Commands\GithubReleaseCommand;
 use Digbly\Core\Console\Commands\PermissionGenerateCommand;
 use Digbly\Core\Contracts\AdminTranslation as AdminTranslationContract;
 use Digbly\Core\Contracts\Hook as HookContract;
@@ -93,6 +94,7 @@ class CoreServiceProvider extends ServiceProvider
 
         $this->commands([
             CreateUserCommand::class,
+            GithubReleaseCommand::class,
             PermissionGenerateCommand::class,
         ]);
 

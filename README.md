@@ -127,6 +127,22 @@ To use another port, copy `workbench/.env.example` to `workbench/.env` and chang
 Sign in with `test@example.com` / `password`. `composer build` deletes all data. Run it again after
 `composer install` reinstalls Testbench, or after rebuilding the admin assets with `pnpm run build`.
 
+## Releasing
+
+`github:release` publishes a GitHub release with the [GitHub CLI](https://cli.github.com) (`gh auth login`).
+
+```bash
+php artisan github:release                  # the application
+php artisan github:release Blog             # a module that has its own repository
+php artisan github:release --ver=2.0.0      # instead of the next patch version
+php artisan github:release --no-changelog   # leave CHANGELOG.md alone
+php artisan github:release --dry-run        # preview from the local commits and tags
+```
+
+The notes are the commit subjects since the last version tag. They are added to `CHANGELOG.md`, which
+is committed and pushed before the release is created. A section already written for that version is
+used instead. To release this package, run `vendor/bin/testbench github:release`.
+
 ## Development
 
 ```bash
