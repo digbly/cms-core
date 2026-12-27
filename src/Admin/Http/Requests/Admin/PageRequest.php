@@ -118,6 +118,6 @@ class PageRequest extends FormRequest
 
     protected function defaultLocale(): string
     {
-        return Language::tabCodes()[0] ?? 'en';
+        return Language::formLocales()[0];
     }
 }

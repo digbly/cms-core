@@ -100,26 +100,28 @@
                 />
             </div>
 
-            <div>
-                <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                    {{ trans_or('blog.categories.form.locale', 'Language') }}
-                </span>
-                <div class="flex w-fit gap-1 rounded-xl border border-slate-200/70 bg-slate-100/80 p-1 dark:border-white/[0.06] dark:bg-white/[0.04]">
-                    @foreach ($locales as $locale)
-                        <button
-                            type="button"
-                            x-on:click="selectLocale(@js($locale))"
-                            class="rounded-lg px-3.5 py-1.5 text-xs font-medium uppercase transition-colors"
-                            :class="{
-                                'bg-white text-indigo-600 shadow-sm dark:bg-[#0F1626] dark:text-indigo-400': activeLocale === @js($locale),
-                                'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200': activeLocale !== @js($locale),
-                            }"
-                        >
-                            {{ strtoupper($locale) }}
-                        </button>
-                    @endforeach
+            @if (count($locales) > 1)
+                <div>
+                    <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                        {{ trans_or('blog.categories.form.locale', 'Language') }}
+                    </span>
+                    <div class="flex w-fit gap-1 rounded-xl border border-slate-200/70 bg-slate-100/80 p-1 dark:border-white/[0.06] dark:bg-white/[0.04]">
+                        @foreach ($locales as $locale)
+                            <button
+                                type="button"
+                                x-on:click="selectLocale(@js($locale))"
+                                class="rounded-lg px-3.5 py-1.5 text-xs font-medium uppercase transition-colors"
+                                :class="{
+                                    'bg-white text-indigo-600 shadow-sm dark:bg-[#0F1626] dark:text-indigo-400': activeLocale === @js($locale),
+                                    'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200': activeLocale !== @js($locale),
+                                }"
+                            >
+                                {{ strtoupper($locale) }}
+                            </button>
+                        @endforeach
+                    </div>
                 </div>
-            </div>
+            @endif
 
             @foreach ($locales as $locale)
                 <div

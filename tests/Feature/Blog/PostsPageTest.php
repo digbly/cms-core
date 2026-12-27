@@ -7,6 +7,7 @@ use Digbly\Core\Blog\Enums\PostStatus;
 use Digbly\Core\Blog\Models\Category;
 use Digbly\Core\Blog\Models\Post;
 use Digbly\Core\Blog\Models\PostTranslation;
+use Digbly\Core\Contracts\Setting;
 use Digbly\Core\Models\MediaItem;
 use Digbly\Core\Tests\FeatureTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -23,6 +24,7 @@ class PostsPageTest extends FeatureTestCase
 
         $this->withoutVite();
         $this->artisan('permission:generate');
+        app(Setting::class)->set('multiple_language', 'prefix');
     }
 
     protected function admin(): User

@@ -3,6 +3,7 @@
 namespace Digbly\Core\Tests\Feature\Admin;
 
 use Digbly\Core\Auth\Models\User;
+use Digbly\Core\Contracts\Setting;
 use Digbly\Core\Enums\PageStatus;
 use Digbly\Core\Facades\PageTemplate;
 use Digbly\Core\Models\Pages\Page;
@@ -20,6 +21,7 @@ class PagePageTest extends FeatureTestCase
 
         $this->withoutVite();
         $this->artisan('permission:generate');
+        app(Setting::class)->set('multiple_language', 'prefix');
     }
 
     protected function admin(): User

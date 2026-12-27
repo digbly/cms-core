@@ -215,6 +215,6 @@ class PostController extends Controller
      */
     protected function locales(): array
     {
-        return Language::tabCodes() ?: ['en', 'vi'];
+        return Language::formLocales();
     }
 }

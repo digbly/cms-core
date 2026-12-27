@@ -37,7 +37,7 @@ trait SyncsTranslations
         }
 
         $model->translations()
-            ->whereIn('locale', array_diff(Language::codes(), $locales))
+            ->whereIn('locale', array_diff(Language::formLocales(), $locales))
             ->delete();
     }
 }

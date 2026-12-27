@@ -4,6 +4,7 @@ namespace Digbly\Core\Tests\Feature\Blog;
 
 use Digbly\Core\Auth\Models\User;
 use Digbly\Core\Blog\Models\Category;
+use Digbly\Core\Contracts\Setting;
 use Digbly\Core\Tests\FeatureTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -17,6 +18,7 @@ class CategoriesPageTest extends FeatureTestCase
 
         $this->withoutVite();
         $this->artisan('permission:generate');
+        app(Setting::class)->set('multiple_language', 'prefix');
     }
 
     protected function admin(): User

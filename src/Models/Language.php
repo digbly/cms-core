@@ -66,6 +66,21 @@ class Language extends Model
     }
 
     /**
+     * Codes editable in admin forms: every language when the site is
+     * multilingual, otherwise only the default one.
+     *
+     * @return list<string>
+     */
+    public static function formLocales(): array
+    {
+        if (setting('multiple_language', 'none') === 'none') {
+            return [static::default()];
+        }
+
+        return static::tabCodes() ?: [static::default()];
+    }
+
+    /**
      * The default language code.
      */
     public static function default(): string

@@ -62,20 +62,22 @@
                     {{ trans_or('admin.settings.general.title', 'General') }}
                 </h2>
 
-                <div class="flex gap-1 rounded-xl border border-slate-200 p-1 dark:border-white/10">
-                    @foreach ($localeList as $locale)
-                        <button
-                            type="button"
-                            @click="activeLocale = @js($locale)"
-                            class="rounded-lg px-3 py-1 text-xs font-medium uppercase transition"
-                            :class="activeLocale === @js($locale)
-                                ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30'
-                                : 'text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'"
-                        >
-                            {{ $locale }}
-                        </button>
-                    @endforeach
-                </div>
+                @if (count($localeList) > 1)
+                    <div class="flex gap-1 rounded-xl border border-slate-200 p-1 dark:border-white/10">
+                        @foreach ($localeList as $locale)
+                            <button
+                                type="button"
+                                @click="activeLocale = @js($locale)"
+                                class="rounded-lg px-3 py-1 text-xs font-medium uppercase transition"
+                                :class="activeLocale === @js($locale)
+                                    ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30'
+                                    : 'text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'"
+                            >
+                                {{ $locale }}
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
             </div>
 
             <div class="space-y-4">

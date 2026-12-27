@@ -37,7 +37,7 @@ class SettingController extends Controller
         return view('admin::settings.general', [
             'title' => __('admin.settings.general.title'),
             'settings' => $settings,
-            'locales' => Language::tabCodes(),
+            'locales' => Language::formLocales(),
             'languages' => Language::languages()
                 ->map(fn (Language $language): array => [
                     'code' => $language->code,

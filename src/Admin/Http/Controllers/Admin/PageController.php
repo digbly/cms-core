@@ -147,12 +147,12 @@ class PageController extends Controller
     }
 
     /**
-     * Site languages, used to build the translation tabs, default first.
+     * Languages editable in the form, default first.
      *
      * @return list<string>
      */
     protected function locales(): array
     {
-        return Language::tabCodes() ?: ['en', 'vi'];
+        return Language::formLocales();
     }
 }
