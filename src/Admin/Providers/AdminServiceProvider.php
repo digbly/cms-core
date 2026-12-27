@@ -2,7 +2,9 @@
 
 namespace Digbly\Core\Admin\Providers;
 
+use Digbly\Core\Admin\Actions\Language\SetDefaultLanguage;
 use Digbly\Core\Admin\Enums\DashboardPermission;
+use Digbly\Core\Admin\Enums\LanguagePermission;
 use Digbly\Core\Admin\Enums\MediaPermission;
 use Digbly\Core\Admin\Enums\MenuPermission;
 use Digbly\Core\Admin\Enums\PagePermission;
@@ -35,6 +37,20 @@ class AdminServiceProvider extends ServiceProvider
         $this->registerSettings();
         $this->registerAdminTranslations();
         $this->registerSitemaps();
+        $this->registerLanguageSync();
+    }
+
+    /**
+     * Keep the default language flag in step with the `language` setting when
+     * it is changed from the settings page.
+     */
+    protected function registerLanguageSync(): void
+    {
+        add_action('settings.saved', function (array $data): void {
+            if (is_string($data['language'] ?? null)) {
+                app(SetDefaultLanguage::class)->markDefault($data['language']);
+            }
+        });
     }
 
     /**
@@ -117,6 +133,16 @@ class AdminServiceProvider extends ServiceProvider
             'parent' => 'settings',
             'position' => $position,
             'priority' => 20,
+        ]);
+
+        Menu::make('settings.languages', fn () => [
+            'label' => __('admin.nav.languages'),
+            'to' => '/languages',
+            'icon' => 'languages',
+            'permission' => LanguagePermission::View->value,
+            'parent' => 'settings',
+            'position' => $position,
+            'priority' => 30,
         ]);
 
         Menu::make('appearance', fn () => [
@@ -225,7 +251,7 @@ class AdminServiceProvider extends ServiceProvider
         Setting::make('language')
             ->default((string) config('translatable.fallback_locale', 'en'))
             ->type('string')
-            ->rules(['nullable', 'string', 'max:10'])
+            ->rules(['nullable', 'string', 'max:10', 'exists:languages,code'])
             ->add();
 
         $this->registerSocialLoginSettings();

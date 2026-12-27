@@ -11,7 +11,7 @@ use Digbly\Core\Blog\Http\Requests\Admin\UpdateCategoryRequest;
 use Digbly\Core\Blog\Http\Resources\CategoryResource;
 use Digbly\Core\Blog\Models\Category;
 use Digbly\Core\Http\Controllers\Controller;
-use Digbly\Core\Support\AdminTranslations;
+use Digbly\Core\Models\Language;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -158,12 +158,12 @@ class CategoryController extends Controller
     }
 
     /**
-     * Locales that ship admin translations, used to build the translation tabs.
+     * Site languages, used to build the translation tabs.
      *
      * @return list<string>
      */
     protected function locales(): array
     {
-        return app(AdminTranslations::class)->locales() ?: ['en', 'vi'];
+        return Language::tabCodes() ?: ['en', 'vi'];
     }
 }

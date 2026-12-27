@@ -8,7 +8,6 @@ use Digbly\Core\Auth\Enums\SocialProvider;
 use Digbly\Core\Contracts\Setting as SettingContract;
 use Digbly\Core\Http\Controllers\Controller;
 use Digbly\Core\Models\Language;
-use Digbly\Core\Support\AdminTranslations;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +24,7 @@ class SettingController extends Controller
     /**
      * Show the general settings form.
      */
-    public function general(AdminTranslations $translations): View
+    public function general(): View
     {
         $settings = $this->payload();
         $previewSettings = [];
@@ -38,7 +37,7 @@ class SettingController extends Controller
         return view('admin::settings.general', [
             'title' => __('admin.settings.general.title'),
             'settings' => $settings,
-            'locales' => $translations->locales(),
+            'locales' => Language::tabCodes(),
             'languages' => Language::languages()
                 ->map(fn (Language $language): array => [
                     'code' => $language->code,

@@ -78,6 +78,49 @@ return [
         'subtitle' => 'Here is an overview of your account.',
         'welcome' => 'Welcome back, {{name}}',
     ],
+    'languages' => [
+        'actions' => [
+            'delete' => 'Delete language',
+            'edit' => 'Edit language',
+            'setDefault' => 'Set as default',
+            'translate' => 'Translations',
+        ],
+        'add' => 'Add language',
+        'default' => 'Default',
+        'deleteHint' => 'The language is removed from the list. Its stored translations are kept and come back if you add it again.',
+        'errors' => [
+            'deleteDefault' => 'The default language cannot be deleted.',
+            'deleteFallback' => 'The fallback language cannot be deleted.',
+        ],
+        'form' => [
+            'name' => 'Name',
+            'save' => 'Save',
+            'selectLanguage' => 'Select a language',
+        ],
+        'notices' => [
+            'created' => 'Language added.',
+            'defaultChanged' => 'Default language changed.',
+            'deleted' => 'Language deleted.',
+            'translationsSaved' => 'Translations saved.',
+            'updated' => 'Language updated.',
+        ],
+        'subtitle' => 'Manage the languages of this website and their interface strings.',
+        'table' => [
+            'actions' => 'Actions',
+            'code' => 'Code',
+            'name' => 'Name',
+        ],
+        'title' => 'Languages',
+        'translations' => [
+            'back' => 'Back to languages',
+            'customized' => 'Customized',
+            'empty' => 'No strings found.',
+            'filter' => 'Filter',
+            'restore' => 'Restore original',
+            'search' => 'Search key or text...',
+            'title' => 'Translations: :name',
+        ],
+    ],
     'media' => [
         'add' => 'Add media',
         'deleteDialog' => [
@@ -248,6 +291,7 @@ return [
         'appearance' => 'Appearance',
         'customize' => 'Customize',
         'dashboard' => 'Dashboard',
+        'languages' => 'Languages',
         'media' => 'Media',
         'menuLabel' => 'Admin navigation',
         'menus' => 'Menus',

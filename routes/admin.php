@@ -1,6 +1,7 @@
 <?php
 
 use Digbly\Core\Admin\Enums\DashboardPermission;
+use Digbly\Core\Admin\Enums\LanguagePermission;
 use Digbly\Core\Admin\Enums\MediaPermission;
 use Digbly\Core\Admin\Enums\MenuPermission;
 use Digbly\Core\Admin\Enums\PagePermission;
@@ -10,10 +11,12 @@ use Digbly\Core\Admin\Enums\UserPermission;
 use Digbly\Core\Admin\Enums\WidgetPermission;
 use Digbly\Core\Admin\Http\Controllers\Admin\CustomizeController;
 use Digbly\Core\Admin\Http\Controllers\Admin\DashboardController;
+use Digbly\Core\Admin\Http\Controllers\Admin\LanguageController;
 use Digbly\Core\Admin\Http\Controllers\Admin\MediaController;
 use Digbly\Core\Admin\Http\Controllers\Admin\MenuController;
 use Digbly\Core\Admin\Http\Controllers\Admin\PageController;
 use Digbly\Core\Admin\Http\Controllers\Admin\SettingController;
+use Digbly\Core\Admin\Http\Controllers\Admin\TranslationController;
 use Digbly\Core\Admin\Http\Controllers\Admin\UserController;
 use Digbly\Core\Admin\Http\Controllers\Admin\WidgetController;
 use Digbly\Core\Admin\Http\Controllers\Web\SitemapController;
@@ -65,6 +68,30 @@ Route::middleware(['auth:web'])
                 Route::post('{user}/resend-verification', [UserController::class, 'resendVerification'])
                     ->name('resend-verification');
             });
+
+        Route::prefix('languages')->name('admin.languages.')->group(function () {
+            Route::get('/', [LanguageController::class, 'index'])
+                ->middleware(RequireAdminPermission::class.':'.LanguagePermission::View->value)
+                ->name('index');
+            Route::post('/', [LanguageController::class, 'store'])
+                ->middleware(RequireAdminPermission::class.':'.LanguagePermission::Create->value)
+                ->name('store');
+            Route::put('{language}', [LanguageController::class, 'update'])
+                ->middleware(RequireAdminPermission::class.':'.LanguagePermission::Update->value)
+                ->name('update');
+            Route::put('{language}/default', [LanguageController::class, 'setDefault'])
+                ->middleware(RequireAdminPermission::class.':'.LanguagePermission::Update->value)
+                ->name('default');
+            Route::delete('{language}', [LanguageController::class, 'destroy'])
+                ->middleware(RequireAdminPermission::class.':'.LanguagePermission::Delete->value)
+                ->name('destroy');
+            Route::get('{language}/translations', [TranslationController::class, 'index'])
+                ->middleware(RequireAdminPermission::class.':'.LanguagePermission::View->value)
+                ->name('translations.index');
+            Route::put('{language}/translations', [TranslationController::class, 'update'])
+                ->middleware(RequireAdminPermission::class.':'.LanguagePermission::Update->value)
+                ->name('translations.update');
+        });
 
         Route::prefix('media')->name('admin.media.')->group(function () {
             Route::get('/', [MediaController::class, 'index'])

@@ -2,14 +2,16 @@
 
 namespace Digbly\Core\Blog\Http\Controllers\Concerns;
 
+use Digbly\Core\Models\Language;
 use Digbly\Core\Support\HtmlSanitizer;
 use Illuminate\Database\Eloquent\Model;
 
 trait SyncsTranslations
 {
     /**
-     * Upsert the submitted translations by locale and drop the locales that are
-     * no longer present in the payload.
+     * Upsert the submitted translations by locale and drop the site languages
+     * that are no longer present in the payload. Translations of removed
+     * languages are kept.
      *
      * Rich-text `content` is sanitized against an allowlist before storage so
      * stored markup cannot execute scripts when rendered publicly.
@@ -34,6 +36,8 @@ trait SyncsTranslations
             );
         }
 
-        $model->translations()->whereNotIn('locale', $locales)->delete();
+        $model->translations()
+            ->whereIn('locale', array_diff(Language::codes(), $locales))
+            ->delete();
     }
 }

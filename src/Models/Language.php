@@ -49,6 +49,23 @@ class Language extends Model
     }
 
     /**
+     * Codes used to build the content translation tabs, default language first.
+     *
+     * @return list<string>
+     */
+    public static function tabCodes(): array
+    {
+        $default = static::default();
+
+        return static::query()
+            ->orderBy('id')
+            ->pluck('code')
+            ->sortBy(fn (string $code): int => $code === $default ? 0 : 1)
+            ->values()
+            ->all();
+    }
+
+    /**
      * The default language code.
      */
     public static function default(): string

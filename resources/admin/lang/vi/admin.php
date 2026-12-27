@@ -78,6 +78,49 @@ return [
         'subtitle' => 'Đây là tổng quan về tài khoản của bạn.',
         'welcome' => 'Chào mừng trở lại, {{name}}',
     ],
+    'languages' => [
+        'actions' => [
+            'delete' => 'Xoá ngôn ngữ',
+            'edit' => 'Sửa ngôn ngữ',
+            'setDefault' => 'Đặt làm mặc định',
+            'translate' => 'Bản dịch',
+        ],
+        'add' => 'Thêm ngôn ngữ',
+        'default' => 'Mặc định',
+        'deleteHint' => 'Ngôn ngữ bị gỡ khỏi danh sách. Bản dịch đã lưu được giữ lại và hiện lại nếu bạn thêm lại.',
+        'errors' => [
+            'deleteDefault' => 'Không thể xoá ngôn ngữ mặc định.',
+            'deleteFallback' => 'Không thể xoá ngôn ngữ dự phòng.',
+        ],
+        'form' => [
+            'name' => 'Tên',
+            'save' => 'Lưu',
+            'selectLanguage' => 'Chọn ngôn ngữ',
+        ],
+        'notices' => [
+            'created' => 'Đã thêm ngôn ngữ.',
+            'defaultChanged' => 'Đã đổi ngôn ngữ mặc định.',
+            'deleted' => 'Đã xoá ngôn ngữ.',
+            'translationsSaved' => 'Đã lưu bản dịch.',
+            'updated' => 'Đã cập nhật ngôn ngữ.',
+        ],
+        'subtitle' => 'Quản lý ngôn ngữ của website và các chuỗi giao diện.',
+        'table' => [
+            'actions' => 'Thao tác',
+            'code' => 'Mã',
+            'name' => 'Tên',
+        ],
+        'title' => 'Ngôn ngữ',
+        'translations' => [
+            'back' => 'Quay lại danh sách ngôn ngữ',
+            'customized' => 'Đã tuỳ chỉnh',
+            'empty' => 'Không tìm thấy chuỗi nào.',
+            'filter' => 'Lọc',
+            'restore' => 'Khôi phục bản gốc',
+            'search' => 'Tìm theo key hoặc nội dung...',
+            'title' => 'Bản dịch: :name',
+        ],
+    ],
     'media' => [
         'add' => 'Thêm media',
         'deleteDialog' => [
@@ -248,6 +291,7 @@ return [
         'appearance' => 'Giao diện',
         'customize' => 'Tùy biến giao diện',
         'dashboard' => 'Bảng điều khiển',
+        'languages' => 'Ngôn ngữ',
         'media' => 'Thư viện',
         'menuLabel' => 'Điều hướng quản trị',
         'menus' => 'Menu',
