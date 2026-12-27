@@ -3,6 +3,12 @@
 All notable changes to `digbly/core` are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.2] - 2026-12-27
+
+- Return saved ids so builder saves stay in place
+- Fix localized content for widgets and page blocks
+- Add per-language editing for homepage blocks and widgets
+
 ## [1.1.1] - 2026-12-27
 
 - Limit admin forms to default locale in single-language mode
@@ -52,6 +58,7 @@ First stable release.
 
 - The package is licensed under CPAL-1.0 instead of MIT.
 
+[1.1.2]: https://github.com/digbly/cms-core/releases/tag/v1.1.2
 [1.1.1]: https://github.com/digbly/cms-core/releases/tag/v1.1.1
 [1.1.0]: https://github.com/digbly/cms-core/releases/tag/v1.1.0
 [1.0.0]: https://github.com/digbly/cms-core/releases/tag/v1.0.0
