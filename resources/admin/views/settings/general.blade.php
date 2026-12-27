@@ -204,7 +204,7 @@
             </div>
         </x-ui.card>
 
-        @doHook('admin.settings.general.form', $settings)
+        @do_action('admin.settings.general.form', $settings)
 
         <div>
             <x-ui.button type="submit" icon="save">

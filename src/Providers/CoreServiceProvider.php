@@ -151,12 +151,12 @@ class CoreServiceProvider extends ServiceProvider
     }
 
     /**
-     * `@doHook('name', $arg)` lets modules print markup into the views.
+     * `@do_action('name', $arg)` lets modules print markup into the views.
      */
     protected function registerBladeDirectives(): void
     {
         $this->callAfterResolving('blade.compiler', function (BladeCompiler $blade): void {
-            $blade->directive('doHook', fn (string $expression): string => '<?php app(\\'.HookContract::class."::class)->doAction({$expression}); ?>");
+            $blade->directive('do_action', fn (string $expression): string => '<?php app(\\'.HookContract::class."::class)->doAction({$expression}); ?>");
         });
     }
 

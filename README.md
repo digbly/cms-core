@@ -44,7 +44,7 @@ A published file replaces the package file completely.
 
 Modules customise the core with WordPress-like actions and filters, through the helpers
 (`add_action`, `do_action`, `add_filter`, `apply_filters`, `remove_*`, `has_*`), the
-`Digbly\Core\Facades\Hook` facade or the `@doHook` Blade directive. Register them in a service
+`Digbly\Core\Facades\Hook` facade or the `@do_action` Blade directive. Register them in a service
 provider's `boot()` method.
 
 ```php

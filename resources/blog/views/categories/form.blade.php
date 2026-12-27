@@ -135,7 +135,7 @@
                 </div>
             @endforeach
 
-            @doHook('admin.categories.form', $category ?? null)
+            @do_action('admin.categories.form', $category ?? null)
 
             <div class="flex justify-end gap-3 pt-2">
                 <x-ui.button variant="outline" :href="route('admin.blog.categories.index')">

@@ -231,11 +231,11 @@
                             <p class="mt-2 text-xs text-rose-500">{{ $errors->first('categories') ?: $errors->first('categories.*') }}</p>
                         @endif
                     </div>
-                    @doHook('admin.posts.form.sidebar', $post ?? null)
+                    @do_action('admin.posts.form.sidebar', $post ?? null)
                 </aside>
             </div>
 
-            @doHook('admin.posts.form', $post ?? null)
+            @do_action('admin.posts.form', $post ?? null)
 
             <div class="flex justify-end gap-3 pt-2">
                 <x-ui.button variant="outline" :href="route('admin.blog.posts.index')">

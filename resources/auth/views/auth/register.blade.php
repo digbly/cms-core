@@ -68,7 +68,7 @@
             />
         </div>
 
-        @doHook('auth.register.form')
+        @do_action('auth.register.form')
 
         <x-ui.button type="submit" class="mt-2 w-full" icon="user-plus">
             {{ trans_or('admin_auth.register.submit', 'Create account') }}

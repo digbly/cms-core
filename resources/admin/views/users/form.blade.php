@@ -132,7 +132,7 @@
                 />
             </div>
 
-            @doHook('admin.users.form', $user ?? null)
+            @do_action('admin.users.form', $user ?? null)
 
             <div class="flex gap-3 pt-2">
                 <x-ui.button type="submit" icon="save" x-bind:disabled="submitting">

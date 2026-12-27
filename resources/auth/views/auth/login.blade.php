@@ -65,7 +65,7 @@
             </a>
         </div>
 
-        @doHook('auth.login.form')
+        @do_action('auth.login.form')
 
         <x-ui.button type="submit" class="mt-2 w-full">
             {{ trans_or('admin_auth.login.submit', 'Sign in') }}

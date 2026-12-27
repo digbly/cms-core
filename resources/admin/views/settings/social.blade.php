@@ -69,7 +69,7 @@
             </div>
         </x-ui.card>
 
-        @doHook('admin.settings.social.form', $settings)
+        @do_action('admin.settings.social.form', $settings)
 
         <div>
             <x-ui.button type="submit" icon="save">
