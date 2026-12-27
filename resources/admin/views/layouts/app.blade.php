@@ -43,7 +43,7 @@
         @include('core::favicon')
 
         @include('core::assets')
-        @action('admin.head')
+        @doHook('admin.head')
     </head>
     <body class="font-sans antialiased">
         <div
@@ -187,11 +187,11 @@
                         </div>
                     @endif
 
-                    @action('admin.content.before')
+                    @doHook('admin.content.before')
 
                     @yield('content')
 
-                    @action('admin.content.after')
+                    @doHook('admin.content.after')
                 </main>
 
                 <x-ui.powered-by class="px-4 pb-6" />
@@ -227,6 +227,6 @@
         </div>
 
         @include('admin::partials.media-picker')
-        @action('admin.footer')
+        @doHook('admin.footer')
     </body>
 </html>

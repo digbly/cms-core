@@ -103,10 +103,10 @@ class CategoryController extends Controller
     {
         $data = apply_filters('category.data', $request->validated(), $category);
 
-        DB::transaction(function () use ($request, $category, $data): void {
+        DB::transaction(function () use ($category, $data): void {
             $category->update([
-                'parent_id' => $request->has('parent_id') ? $data['parent_id'] : $category->parent_id,
-                'is_home' => $request->has('is_home') ? (bool) $data['is_home'] : $category->is_home,
+                'parent_id' => array_key_exists('parent_id', $data) ? $data['parent_id'] : $category->parent_id,
+                'is_home' => array_key_exists('is_home', $data) ? (bool) $data['is_home'] : $category->is_home,
             ]);
 
             if (isset($data['translations'])) {

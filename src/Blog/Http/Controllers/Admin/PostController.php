@@ -125,12 +125,12 @@ class PostController extends Controller
         DB::transaction(function () use ($request, $post, $data): void {
             $post->update([
                 'status' => $data['status'] ?? $post->status->value,
-                'user_id' => $request->has('user_id') ? $data['user_id'] : $post->user_id,
+                'user_id' => array_key_exists('user_id', $data) ? $data['user_id'] : $post->user_id,
             ]);
 
             if (! empty($data['thumb_id'])) {
                 $this->syncThumb($post, $data['thumb_id']);
-            } elseif ($request->boolean('remove_thumb')) {
+            } elseif (filter_var($data['remove_thumb'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
                 $post->clearMediaCollection('thumb');
             }
 
@@ -138,12 +138,13 @@ class PostController extends Controller
                 $this->syncTranslations($post, $data['translations']);
             }
 
-            if ($request->has('categories') || $request->boolean('categories_present')) {
+            // `categories_present` is the form marker for "every box unchecked".
+            if (array_key_exists('categories', $data) || $request->boolean('categories_present')) {
                 $post->categories()->sync($data['categories'] ?? []);
             }
-
-            do_action('post.updated', $post, $data);
         });
+
+        do_action('post.updated', $post, $data);
 
         return redirect()
             ->route('admin.blog.posts.index')
@@ -152,11 +153,9 @@ class PostController extends Controller
 
     public function destroy(Post $post): RedirectResponse
     {
-        DB::transaction(function () use ($post): void {
-            $post->delete();
+        $post->delete();
 
-            do_action('post.deleted', $post);
-        });
+        do_action('post.deleted', $post);
 
         return back()->with('success', __('blog.posts.notices.deleted'));
     }

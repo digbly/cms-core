@@ -125,7 +125,7 @@ class UserController extends Controller
         $data = apply_filters('user.data', $request->validated(), $user);
         $actor = $request->user();
 
-        if ($request->has('is_super_admin')
+        if (array_key_exists('is_super_admin', $data)
             && (bool) $data['is_super_admin'] !== $user->isSuperAdmin()
             && ! $actor->isSuperAdmin()
         ) {
@@ -139,11 +139,11 @@ class UserController extends Controller
 
             // Native HTML forms cannot submit an empty array. The Blade form
             // sends a `roles_present` marker so clearing every role still syncs.
-            if ($request->has('roles') || $request->boolean('roles_present')) {
+            if (array_key_exists('roles', $data) || $request->boolean('roles_present')) {
                 $user->syncRoles($data['roles'] ?? []);
             }
 
-            if ($request->has('is_super_admin')) {
+            if (array_key_exists('is_super_admin', $data)) {
                 $user->is_super_admin = (bool) $data['is_super_admin'];
                 $user->save();
             }

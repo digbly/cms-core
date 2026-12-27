@@ -154,11 +154,11 @@
                                 @endforeach
                             </x-ui.select>
                         </div>
-                        @action('admin.pages.form.sidebar', $page ?? null)
+                        @doHook('admin.pages.form.sidebar', $page ?? null)
                     </aside>
                 </div>
 
-                @action('admin.pages.form', $page ?? null)
+                @doHook('admin.pages.form', $page ?? null)
 
                 <div class="flex justify-end gap-3 pt-2">
                     <x-ui.button variant="outline" :href="route('admin.pages.index')">

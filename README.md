@@ -44,7 +44,7 @@ A published file replaces the package file completely.
 
 Modules customise the core with WordPress-like actions and filters, through the helpers
 (`add_action`, `do_action`, `add_filter`, `apply_filters`, `remove_*`, `has_*`), the
-`Digbly\Core\Facades\Hook` facade or the `@action` Blade directive. Register them in a service
+`Digbly\Core\Facades\Hook` facade or the `@doHook` Blade directive. Register them in a service
 provider's `boot()` method.
 
 ```php
@@ -88,9 +88,10 @@ escape user data yourself.
 
 A rule added through a `*.rules` filter is required for its field to reach `$data`.
 
-Actions for pages, posts, categories, comments, users, menus and `auth.registered` run inside the
-database transaction, so an exception rolls the change back. `media.*`, `settings.saved`, `auth.login`,
-`auth.logout` and `auth.profile.updated` run after the change is stored.
+Actions for pages, categories, comments, users, menus, `post.created` and `auth.registered` run inside
+the database transaction, so an exception rolls the database change back. `post.updated`,
+`post.deleted`, `media.*`, `settings.saved`, `auth.login`, `auth.logout` and `auth.profile.updated` run
+after the change is stored, because deleted files cannot be restored or the change is already final.
 
 ### View hooks
 
