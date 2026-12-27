@@ -67,7 +67,7 @@
                 @endif
                 <input type="hidden" name="locale" value="{{ $locale }}" />
 
-                <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+                <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem] xl:grid-cols-[minmax(0,1fr)_20rem]">
                     <div class="space-y-4">
                         <x-ui.input
                             name="title"

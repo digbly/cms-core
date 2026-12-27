@@ -106,7 +106,7 @@
                 </x-ui.alert>
             </div>
 
-            <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem] xl:grid-cols-[minmax(0,1fr)_20rem]">
                 <div class="space-y-5">
                     <div>
                         <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
