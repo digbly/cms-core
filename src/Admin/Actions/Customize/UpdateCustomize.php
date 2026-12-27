@@ -88,14 +88,15 @@ class UpdateCustomize
                     continue;
                 }
 
-                if (PageBlock::get($content['block']) === null) {
+                $definition = PageBlock::get($content['block']);
+
+                if ($definition === null) {
                     continue;
                 }
 
                 $attributes = [
                     'container' => $content['container'] ?? $containerKey,
                     'block' => $content['block'],
-                    'data' => $content['data'] ?? [],
                     'display_order' => $order,
                 ];
 
@@ -103,15 +104,9 @@ class UpdateCustomize
                     ? $page->blocks()->whereKey($content['id'])->first()
                     : null;
 
-                if ($block !== null) {
-                    $block->fill($attributes)->save();
-                } else {
-                    $block = $page->blocks()->create($attributes);
-                }
-
-                $translation = $block->translateOrNew($locale);
-                $translation->label = $content['label'] ?? null;
-                $translation->fields = $content['data'] ?? [];
+                $block ??= $page->blocks()->make();
+                $block->fill($attributes);
+                $block->fillContent($content, $definition->translatable, $locale);
                 $block->save();
 
                 $keptIds[] = $block->id;

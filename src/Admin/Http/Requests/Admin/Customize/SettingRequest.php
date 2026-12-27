@@ -39,6 +39,10 @@ class SettingRequest extends FormRequest
             'blocks' => ['sometimes', 'array'],
             'blocks_page_id' => ['nullable', 'string', 'max:64'],
             'widgets' => ['sometimes', 'array'],
+            'blocks.*.*.label' => ['nullable', 'string', 'max:255'],
+            'blocks.*.*.translations.*.label' => ['nullable', 'string', 'max:255'],
+            'widgets.*.*.label' => ['nullable', 'string', 'max:190'],
+            'widgets.*.*.translations.*.label' => ['nullable', 'string', 'max:190'],
         ];
 
         foreach (app(SettingContract::class)->settings() as $key => $definition) {

@@ -44,6 +44,7 @@
 
     $boot = [
         'locale' => $locale ?? app()->getLocale(),
+        'defaultLocale' => $defaultLocale ?? app()->getLocale(),
         'panels' => $sortedPanels,
         'settings' => [
             'setting' => $settingValues,

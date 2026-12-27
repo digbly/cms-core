@@ -20,6 +20,7 @@ use OpenApi\Attributes as OA;
                     new OA\Property(property: 'widget', type: 'string', example: 'recent-posts'),
                     new OA\Property(property: 'label', type: 'string', nullable: true),
                     new OA\Property(property: 'data', type: 'object', additionalProperties: true, nullable: true),
+                    new OA\Property(property: 'translations', type: 'object', additionalProperties: true, nullable: true),
                 ],
                 type: 'object'
             )
@@ -42,6 +43,9 @@ class WidgetUpdateRequest extends FormRequest
             'content.*.widget' => ['required', 'string', 'max:100'],
             'content.*.label' => ['nullable', 'string', 'max:190'],
             'content.*.data' => ['nullable', 'array'],
+            'content.*.translations' => ['nullable', 'array'],
+            'content.*.translations.*.label' => ['nullable', 'string', 'max:190'],
+            'content.*.translations.*.fields' => ['nullable', 'array'],
         ];
     }
 }

@@ -77,7 +77,9 @@ class CustomizeCatalog
      *     widgets: array<int, array<string, mixed>>,
      *     sidebars: array<int, array<string, mixed>>,
      *     sidebarWidgets: array<string, array<int, array<string, mixed>>>,
-     *     locale: string
+     *     locale: string,
+     *     contentLocales: list<string>,
+     *     defaultLocale: string
      * }
      */
     public function widgets(): array
@@ -89,6 +91,8 @@ class CustomizeCatalog
             'sidebars' => $payload['sidebars'],
             'sidebarWidgets' => $payload['sidebar_widgets'],
             'locale' => $payload['locale'],
+            'contentLocales' => $payload['content_locales'],
+            'defaultLocale' => $payload['default_locale'],
         ];
     }
 
@@ -168,6 +172,7 @@ class CustomizeCatalog
             ->map(fn ($block, $key) => [
                 'key' => $key,
                 'label' => $block->get('label'),
+                'translatable' => $block->translatable,
             ])
             ->values()
             ->toArray();
@@ -194,8 +199,9 @@ class CustomizeCatalog
                 $formatted[$block->container][] = [
                     'id' => $block->id,
                     'block' => $block->block,
-                    'label' => $block->label,
-                    'data' => $block->data ?? [],
+                    ...$block->editableContent(
+                        PageBlock::get($block->block)?->translatable ?? ['title', 'description']
+                    ),
                 ];
             });
 

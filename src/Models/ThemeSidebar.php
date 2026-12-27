@@ -4,13 +4,14 @@ namespace Digbly\Core\Models;
 
 use Astrotomic\Translatable\Contracts\Translatable as TranslatableContract;
 use Astrotomic\Translatable\Translatable;
+use Digbly\Core\Models\Concerns\HasLocalizedContent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 class ThemeSidebar extends Model implements TranslatableContract
 {
-    use HasUuids, Translatable;
+    use HasLocalizedContent, HasUuids, Translatable;
 
     protected $table = 'theme_sidebars';
 

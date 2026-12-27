@@ -12,6 +12,7 @@
             'sidebars' => $sidebars,
             'sidebarWidgets' => $sidebarWidgets,
             'locale' => $locale ?? app()->getLocale(),
+            'defaultLocale' => $default_locale ?? app()->getLocale(),
             'canUpdate' => $canUpdate,
             'updateUrls' => collect($sidebars)
                 ->mapWithKeys(fn (array $sidebar): array => [
@@ -49,6 +50,8 @@
                 widget: item.widget,
                 label: item.label ?? '',
                 data: item.data ?? {},
+                // An empty PHP map arrives as a JSON array.
+                translations: Object.assign({}, item.translations),
                 _tempKey: generateTempKey(),
             });
             const buildItems = (source) => {
@@ -71,6 +74,8 @@
                 widgets: config.widgets ?? [],
                 sidebars: config.sidebars ?? [],
                 locale: config.locale ?? 'en',
+                defaultLocale: config.defaultLocale ?? 'en',
+                contentLocale: config.defaultLocale ?? 'en',
                 canUpdate: !!config.canUpdate,
                 updateUrls: config.updateUrls ?? {},
                 messages: config.messages ?? {},
@@ -96,6 +101,7 @@
                         widget: widget.key,
                         label: widget.label,
                         data: {},
+                        translations: {},
                         _tempKey: generateTempKey(),
                     });
                     this.openWidget = null;
@@ -132,6 +138,26 @@
 
                 isExpanded(tempKey) {
                     return !!this.expanded[tempKey];
+                },
+
+                widgetTitle(item) {
+                    if (this.contentLocale === this.defaultLocale) {
+                        return item.label;
+                    }
+
+                    return item.translations[this.contentLocale]?.label ?? '';
+                },
+
+                setTitle(item, value) {
+                    if (this.contentLocale === this.defaultLocale) {
+                        item.label = value;
+
+                        return;
+                    }
+
+                    item.translations = Object.assign({}, item.translations, {
+                        [this.contentLocale]: Object.assign({}, item.translations[this.contentLocale], { label: value }),
+                    });
                 },
 
                 hasLimit(item) {
@@ -184,7 +210,12 @@
                     this.error = null;
 
                     const content = (this.items[sidebarKey] ?? []).map((item) => {
-                        const entry = { widget: item.widget, label: item.label, data: item.data ?? {} };
+                        const entry = {
+                            widget: item.widget,
+                            label: item.label,
+                            data: item.data ?? {},
+                            translations: item.translations ?? {},
+                        };
 
                         if (item.id) {
                             entry.id = item.id;
@@ -316,6 +347,8 @@
 
         {{-- Sidebars --}}
         <div class="space-y-6 lg:col-span-2">
+            @include('admin::partials.content-locale-tabs', ['contentLocales' => $content_locales ?? []])
+
             @foreach ($sidebars as $sidebar)
                 @php
                     $sidebarKey = $sidebar['key'];
@@ -424,7 +457,9 @@
                                                         </label>
                                                         <input
                                                             type="text"
-                                                            x-model="item.label"
+                                                            :value="widgetTitle(item)"
+                                                            :placeholder="contentLocale === defaultLocale ? '' : item.label"
+                                                            @input="setTitle(item, $event.target.value)"
                                                             class="w-full rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-sm text-slate-900 transition-all duration-150 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-white/[0.08] dark:bg-slate-900/60 dark:text-white"
                                                         />
                                                     </div>

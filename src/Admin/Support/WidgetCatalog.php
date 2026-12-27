@@ -7,6 +7,7 @@ use Digbly\Core\Admin\Http\Resources\SidebarWidgetResource;
 use Digbly\Core\Admin\Http\Resources\WidgetResource;
 use Digbly\Core\Facades\Sidebar;
 use Digbly\Core\Facades\Widget;
+use Digbly\Core\Models\Language;
 use Digbly\Core\Models\ThemeSidebar;
 
 /**
@@ -20,7 +21,9 @@ class WidgetCatalog
      *     widgets: array<int, array<string, mixed>>,
      *     sidebars: array<int, array<string, mixed>>,
      *     sidebar_widgets: array<string, array<int, array<string, mixed>>>,
-     *     locale: string
+     *     locale: string,
+     *     content_locales: list<string>,
+     *     default_locale: string
      * }
      */
     public function payload(): array
@@ -57,11 +60,15 @@ class WidgetCatalog
             return [$sidebar['key'] => $group];
         });
 
+        $default = Language::default();
+
         return [
             'widgets' => WidgetResource::collection($widgets)->resolve(),
             'sidebars' => SidebarResource::collection($sidebars)->resolve(),
             'sidebar_widgets' => $sidebarWidgets->all(),
             'locale' => app()->getLocale(),
+            'content_locales' => array_values(array_unique([$default, ...Language::formLocales()])),
+            'default_locale' => $default,
         ];
     }
 }

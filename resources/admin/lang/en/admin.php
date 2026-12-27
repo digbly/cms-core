@@ -39,6 +39,7 @@ return [
         'site_identity' => 'Site Identity',
         'subtitle' => 'Tune the site identity, homepage blocks and widgets, then publish.',
         'title' => 'Customize',
+        'translationHint' => 'Empty translations show the default language. Adding, removing and reordering apply to every language.',
         'widgets_title' => 'Widgets',
         'widgets' => [
             'add' => 'Add widget',

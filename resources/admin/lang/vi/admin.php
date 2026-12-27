@@ -39,6 +39,7 @@ return [
         'site_identity' => 'Nhận diện website',
         'subtitle' => 'Chỉnh nhận diện website, khối trang chủ và widget rồi xuất bản.',
         'title' => 'Tùy biến giao diện',
+        'translationHint' => 'Bản dịch để trống sẽ hiển thị ngôn ngữ mặc định. Thêm, xóa và sắp xếp áp dụng cho mọi ngôn ngữ.',
         'widgets_title' => 'Widget',
         'widgets' => [
             'add' => 'Thêm widget',

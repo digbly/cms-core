@@ -35,6 +35,13 @@ class Widget
     public array $defaults = [];
 
     /**
+     * Keys of `data` that hold text translated per language.
+     *
+     * @var list<string>
+     */
+    public array $translatable = ['title', 'description'];
+
+    /**
      * Optional resolver that turns the stored settings into frontend data.
      *
      * @var (Closure(ThemeSidebar, array<string, mixed>): array<string, mixed>)|null
@@ -49,6 +56,7 @@ class Widget
         $this->component = $options['component'] ?? null;
         $this->only = $options['only'] ?? [];
         $this->defaults = $options['defaults'] ?? [];
+        $this->translatable = $options['translatable'] ?? $this->translatable;
         $this->dataResolver = isset($options['data']) && $options['data'] instanceof Closure
             ? $options['data']
             : null;
@@ -78,7 +86,7 @@ class Widget
         return view($this->view, [
             'widget' => $this,
             'sidebar' => $sidebar,
-            'data' => $sidebar->data ?? [],
+            'data' => $sidebar->localizedData($this->translatable),
         ]);
     }
 
@@ -89,8 +97,7 @@ class Widget
      */
     public function resolve(ThemeSidebar $sidebar): array
     {
-        $configured = is_array($sidebar->data) ? $sidebar->data : [];
-        $data = array_merge($this->defaults, $configured);
+        $data = array_merge($this->defaults, $sidebar->localizedData($this->translatable));
 
         if ($this->dataResolver !== null) {
             $data = array_merge($data, ($this->dataResolver)($sidebar, $data));
@@ -98,7 +105,7 @@ class Widget
 
         return [
             'key' => $this->key,
-            'label' => $sidebar->label ?: $this->label,
+            'label' => $sidebar->localizedLabel() ?: $this->label,
             'component' => $this->component,
             'view' => $this->view,
             'data' => $data,

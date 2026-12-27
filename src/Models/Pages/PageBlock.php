@@ -4,13 +4,14 @@ namespace Digbly\Core\Models\Pages;
 
 use Astrotomic\Translatable\Contracts\Translatable as TranslatableContract;
 use Astrotomic\Translatable\Translatable;
+use Digbly\Core\Models\Concerns\HasLocalizedContent;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PageBlock extends Model implements TranslatableContract
 {
-    use HasUuids, Translatable;
+    use HasLocalizedContent, HasUuids, Translatable;
 
     protected $table = 'page_blocks';
 

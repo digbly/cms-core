@@ -16,6 +16,8 @@
     <p class="text-sm text-slate-500 dark:text-slate-400">{{ $emptyLabel }}</p>
 @else
     <div class="space-y-5">
+        @include('admin::partials.content-locale-tabs')
+
         <template x-for="sidebar in sidebars" :key="'sidebar-' + sidebar.key">
             <div class="space-y-3">
                 <div class="flex items-start justify-between gap-2">
@@ -96,7 +98,8 @@
                                     <label class="{{ $labelClass }}">{{ $titleLabel }}</label>
                                     <input
                                         type="text"
-                                        :value="item.label"
+                                        :value="widgetTitle(item)"
+                                        :placeholder="contentLocale === defaultLocale ? '' : item.label"
                                         @input="setWidgetLabel(sidebar.key, index, $event.target.value)"
                                         class="{{ $fieldClass }}"
                                     />

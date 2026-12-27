@@ -39,7 +39,6 @@ class UpdateSidebarWidgets
                 $attributes = [
                     'sidebar' => $sidebar,
                     'widget' => $widgetKey,
-                    'data' => $content['data'] ?? [],
                     'display_order' => $order,
                 ];
 
@@ -49,14 +48,9 @@ class UpdateSidebarWidgets
                         ->find($content['id'])
                     : null;
 
-                if ($existing !== null) {
-                    $existing->fill($attributes)->save();
-                    $item = $existing;
-                } else {
-                    $item = ThemeSidebar::query()->create($attributes);
-                }
-
-                $item->translateOrNew($locale)->label = $content['label'] ?? $widget->label;
+                $item = $existing ?? new ThemeSidebar;
+                $item->fill($attributes);
+                $item->fillContent($content, $widget->translatable, $locale, $widget->label);
                 $item->save();
 
                 $keptIds[] = $item->id;

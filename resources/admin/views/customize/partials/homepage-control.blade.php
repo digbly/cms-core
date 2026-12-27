@@ -39,6 +39,8 @@
     <div x-show="templateBlocks()" x-cloak class="space-y-4 border-t border-slate-100 pt-3 dark:border-white/[0.06]">
         <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ $templateBlocksLabel }}</h5>
 
+        @include('admin::partials.content-locale-tabs')
+
         <template x-for="(containerLabel, containerKey) in (templateBlocks() || {})" :key="'container-' + containerKey">
             <div class="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3 dark:border-white/[0.08] dark:bg-slate-900/40">
                 <div class="flex items-center justify-between gap-2">
@@ -105,8 +107,9 @@
                                     <label class="mb-1 block text-[10px] font-medium text-slate-500">{{ $blockTitleLabel }}</label>
                                     <input
                                         type="text"
-                                        :value="item.data.title ?? ''"
-                                        @input="setBlockData(containerKey, index, 'title', $event.target.value)"
+                                        :value="blockText(item, 'title')"
+                                        :placeholder="blockPlaceholder(item, 'title')"
+                                        @input="setBlockText(containerKey, index, 'title', $event.target.value)"
                                         class="{{ $smallInputClass }}"
                                     />
                                 </div>
@@ -115,8 +118,9 @@
                                     <label class="mb-1 block text-[10px] font-medium text-slate-500">{{ $blockDescriptionLabel }}</label>
                                     <input
                                         type="text"
-                                        :value="item.data.description ?? ''"
-                                        @input="setBlockData(containerKey, index, 'description', $event.target.value)"
+                                        :value="blockText(item, 'description')"
+                                        :placeholder="blockPlaceholder(item, 'description')"
+                                        @input="setBlockText(containerKey, index, 'description', $event.target.value)"
                                         class="{{ $smallInputClass }}"
                                     />
                                 </div>

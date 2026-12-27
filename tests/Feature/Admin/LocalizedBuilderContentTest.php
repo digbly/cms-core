@@ -1,0 +1,162 @@
+<?php
+
+namespace Digbly\Core\Tests\Feature\Admin;
+
+use Digbly\Core\Admin\Support\CustomizeCatalog;
+use Digbly\Core\Auth\Models\User;
+use Digbly\Core\Contracts\PageBlock as PageBlockContract;
+use Digbly\Core\Contracts\Setting;
+use Digbly\Core\Facades\PageBlock;
+use Digbly\Core\Facades\Sidebar;
+use Digbly\Core\Facades\Widget;
+use Digbly\Core\Models\Language;
+use Digbly\Core\Models\Pages\Page;
+use Digbly\Core\Models\ThemeSidebar;
+use Digbly\Core\Support\PageBlockRenderer;
+use Digbly\Core\Tests\FeatureTestCase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+class LocalizedBuilderContentTest extends FeatureTestCase
+{
+    use RefreshDatabase;
+
+    private Page $page;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutVite();
+        $this->artisan('permission:generate');
+
+        Language::query()->firstOrCreate(['code' => 'en'], ['name' => 'English']);
+        Language::query()->firstOrCreate(['code' => 'vi'], ['name' => 'Vietnamese']);
+        app(Setting::class)->set('language', 'en');
+        app(Setting::class)->set('multiple_language', 'session');
+
+        Sidebar::make('sidebar', fn () => ['label' => 'Main sidebar']);
+        Widget::make('recent-posts', fn () => ['label' => 'Recent posts']);
+        PageBlock::make('hero', fn () => ['label' => 'Hero', 'component' => 'Hero']);
+
+        $this->page = Page::create(['status' => 'published']);
+    }
+
+    public function test_block_text_is_stored_and_resolved_per_language(): void
+    {
+        $this->saveBlocks([
+            'block' => 'hero',
+            'label' => 'Hero',
+            'data' => ['title' => 'Welcome', 'description' => 'Intro', 'limit' => 3],
+            'translations' => ['vi' => ['fields' => ['title' => 'Xin chào', 'description' => null, 'limit' => 9]]],
+        ]);
+
+        $this->assertSame(
+            ['title' => 'Welcome', 'description' => 'Intro', 'limit' => 3],
+            $this->resolvedData('en')
+        );
+        $this->assertSame(
+            ['title' => 'Xin chào', 'description' => 'Intro', 'limit' => 3],
+            $this->resolvedData('vi')
+        );
+
+        $block = app(CustomizeCatalog::class)->pageBlocksPayload($this->page->id)['content'][0];
+
+        $this->assertSame('Welcome', $block['data']['title']);
+        $this->assertSame(['title' => 'Xin chào'], $block['translations']['vi']['fields']);
+    }
+
+    public function test_a_non_default_locale_submission_keeps_the_default_text(): void
+    {
+        $this->saveBlocks(['block' => 'hero', 'data' => ['title' => 'Welcome'], 'translations' => []]);
+        $id = $this->page->blocks()->value('id');
+
+        $this->saveBlocks(['id' => $id, 'block' => 'hero', 'data' => ['title' => 'Xin chào', 'limit' => 2]], 'vi');
+
+        $this->assertEquals(['title' => 'Welcome', 'limit' => 2], $this->resolvedData('en'));
+        $this->assertEquals(['title' => 'Xin chào', 'limit' => 2], $this->resolvedData('vi'));
+    }
+
+    public function test_hidden_translations_survive_a_single_language_save(): void
+    {
+        $this->saveBlocks([
+            'block' => 'hero',
+            'data' => ['title' => 'Welcome'],
+            'translations' => ['vi' => ['fields' => ['title' => 'Xin chào']], 'xx' => ['label' => 'Unknown']],
+        ]);
+        $id = $this->page->blocks()->value('id');
+        app(Setting::class)->set('multiple_language', 'none');
+
+        $this->saveBlocks(['id' => $id, 'block' => 'hero', 'data' => ['title' => 'Hello'], 'translations' => []]);
+
+        $this->assertSame('Xin chào', $this->resolvedData('vi')['title']);
+        $this->assertDatabaseMissing('page_block_translations', ['locale' => 'xx']);
+    }
+
+    public function test_widget_titles_are_saved_and_listed_per_language(): void
+    {
+        $this->actingAs($this->admin(), 'web')
+            ->put('/admin/widgets/sidebar', [
+                'content' => [[
+                    'widget' => 'recent-posts',
+                    'label' => 'Fresh',
+                    'translations' => ['vi' => ['label' => 'Bài mới']],
+                ]],
+            ])
+            ->assertRedirect();
+
+        $item = ThemeSidebar::query()->firstOrFail();
+
+        $this->assertSame('Fresh', $item->localizedLabel('en'));
+        $this->assertSame('Bài mới', $item->localizedLabel('vi'));
+
+        $this->actingAs($this->admin(), 'web')
+            ->get('/admin/widgets')
+            ->assertOk()
+            ->assertViewHas('content_locales', ['en', 'vi'])
+            ->assertViewHas('sidebar_widgets', fn (array $widgets): bool => $widgets['sidebar'][0]['translations']['vi']['label'] === 'Bài mới');
+    }
+
+    public function test_customizer_offers_the_content_languages(): void
+    {
+        $this->actingAs($this->admin(), 'web')
+            ->get('/admin/customize')
+            ->assertOk()
+            ->assertViewHas('contentLocales', ['en', 'vi'])
+            ->assertViewHas('defaultLocale', 'en');
+    }
+
+    private function admin(): User
+    {
+        return User::factory()->create(['is_super_admin' => true]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $block
+     */
+    private function saveBlocks(array $block, string $locale = 'en'): void
+    {
+        $this->actingAs($this->admin(), 'web')
+            ->post('/admin/customize', [
+                'locale' => $locale,
+                'theme_setting' => ['home_page' => $this->page->id],
+                'blocks' => ['content' => [$block]],
+                'blocks_page_id' => $this->page->id,
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function resolvedData(string $locale): array
+    {
+        app()->setLocale($locale);
+
+        $payload = (new PageBlockRenderer(app(PageBlockContract::class)))->payload($this->page->fresh());
+
+        app()->setLocale('en');
+
+        return $payload['content'][0]['data'];
+    }
+}

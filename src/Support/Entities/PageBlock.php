@@ -21,6 +21,13 @@ class PageBlock
     public ?string $component = null;
 
     /**
+     * Keys of `data` that hold text translated per language.
+     *
+     * @var list<string>
+     */
+    public array $translatable = ['title', 'description'];
+
+    /**
      * Optional resolver that turns the stored settings into frontend data.
      *
      * @var (Closure(PageBlockModel, array<string, mixed>): array<string, mixed>)|null
@@ -33,6 +40,7 @@ class PageBlock
         $this->form = $options['form'] ?? null;
         $this->view = $options['view'] ?? null;
         $this->component = $options['component'] ?? null;
+        $this->translatable = $options['translatable'] ?? $this->translatable;
         $this->dataResolver = isset($options['data']) && $options['data'] instanceof Closure
             ? $options['data']
             : null;
@@ -61,7 +69,10 @@ class PageBlock
             return null;
         }
 
-        return view($this->view, ['block' => $block]);
+        $localized = clone $block;
+        $localized->data = $block->localizedData($this->translatable);
+
+        return view($this->view, ['block' => $localized]);
     }
 
     /**
@@ -71,7 +82,7 @@ class PageBlock
      */
     public function resolve(PageBlockModel $block): array
     {
-        $data = is_array($block->data) ? $block->data : [];
+        $data = $block->localizedData($this->translatable);
 
         if ($this->dataResolver !== null) {
             $data = array_merge($data, ($this->dataResolver)($block, $data));
@@ -79,7 +90,7 @@ class PageBlock
 
         return [
             'key' => $this->key,
-            'label' => $block->label ?: $this->label,
+            'label' => $block->localizedLabel() ?: $this->label,
             'component' => $this->component,
             'view' => $this->view,
             'data' => $data,

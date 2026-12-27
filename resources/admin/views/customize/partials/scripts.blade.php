@@ -19,6 +19,7 @@
                     block: item.block,
                     label: item.label || '',
                     data: cloneData(item.data),
+                    translations: toMap(item.translations),
                     _key: item.id !== null && item.id !== undefined ? 'block-' + item.id : 'block-' + genKey(),
                 }));
             });
@@ -35,6 +36,7 @@
                     widget: item.widget,
                     label: item.label || '',
                     data: cloneData(item.data),
+                    translations: toMap(item.translations),
                     _tempKey: item.id ? 'widget-' + item.id : 'widget-' + genKey(),
                 }));
             });
@@ -70,6 +72,8 @@
 
         window.Alpine.data('customizer', () => ({
             locale: boot.locale || 'en',
+            defaultLocale: boot.defaultLocale || boot.locale || 'en',
+            contentLocale: boot.defaultLocale || boot.locale || 'en',
             pages: toList(boot.pages),
             pageTemplates: toList(boot.pageTemplates),
             availableBlocks: toList(boot.availableBlocks),
@@ -318,6 +322,7 @@
                     block: definition.key,
                     label: definition.label || definition.key,
                     data: {},
+                    translations: {},
                     _key: 'block-' + genKey(),
                 };
 
@@ -362,6 +367,53 @@
                 item.data = Object.assign({}, item.data || {}, { [field]: value });
             },
 
+            isTranslatedField(blockKey, field) {
+                if (this.contentLocale === this.defaultLocale) {
+                    return false;
+                }
+
+                const definition = this.availableBlocks.find((item) => item.key === blockKey);
+                const translatable = definition ? toList(definition.translatable) : ['title', 'description'];
+
+                return translatable.includes(field);
+            },
+
+            blockText(item, field) {
+                if (!this.isTranslatedField(item.block, field)) {
+                    return item.data[field] ?? '';
+                }
+
+                const translation = item.translations[this.contentLocale];
+
+                return translation && translation.fields ? translation.fields[field] ?? '' : '';
+            },
+
+            blockPlaceholder(item, field) {
+                return this.isTranslatedField(item.block, field) ? item.data[field] ?? '' : '';
+            },
+
+            setBlockText(containerKey, index, field, value) {
+                const item = this.blocksFor(containerKey)[index];
+
+                if (!item) {
+                    return;
+                }
+
+                if (!this.isTranslatedField(item.block, field)) {
+                    this.setBlockData(containerKey, index, field, value);
+
+                    return;
+                }
+
+                const translation = item.translations[this.contentLocale] || {};
+
+                item.translations = Object.assign({}, item.translations, {
+                    [this.contentLocale]: Object.assign({}, translation, {
+                        fields: Object.assign({}, toMap(translation.fields), { [field]: value }),
+                    }),
+                });
+            },
+
             setBlockLimit(containerKey, index, raw) {
                 const parsed = Number(raw);
                 const limit = Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : 6;
@@ -378,6 +430,7 @@
                         block: item.block,
                         label: item.label || '',
                         data: item.data || {},
+                        translations: item.translations || {},
                     }));
                 });
 
@@ -446,6 +499,7 @@
                     widget: definition.key,
                     label: definition.label || definition.key,
                     data: {},
+                    translations: {},
                     _tempKey: 'widget-' + genKey(),
                 };
 
@@ -479,6 +533,16 @@
                 this.widgetItems = Object.assign({}, this.widgetItems, { [sidebarKey]: list });
             },
 
+            widgetTitle(item) {
+                if (this.contentLocale === this.defaultLocale) {
+                    return item.label;
+                }
+
+                const translation = item.translations[this.contentLocale];
+
+                return translation ? translation.label ?? '' : '';
+            },
+
             setWidgetLabel(sidebarKey, index, value) {
                 const list = this.widgetsForSidebar(sidebarKey);
 
@@ -486,7 +550,17 @@
                     return;
                 }
 
-                list[index].label = value;
+                if (this.contentLocale === this.defaultLocale) {
+                    list[index].label = value;
+
+                    return;
+                }
+
+                const item = list[index];
+
+                item.translations = Object.assign({}, item.translations, {
+                    [this.contentLocale]: Object.assign({}, item.translations[this.contentLocale], { label: value }),
+                });
             },
 
             setWidgetLimit(sidebarKey, index, raw) {
@@ -512,6 +586,7 @@
                         widget: item.widget,
                         label: item.label || '',
                         data: item.data || {},
+                        translations: item.translations || {},
                     }));
                 });
 

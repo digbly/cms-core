@@ -26,7 +26,7 @@ class SidebarRenderer
             ->filter(fn (array $item) => $item['widget']->view !== null)
             ->map(fn (array $item) => [
                 'key' => $item['widget']->getKey(),
-                'label' => $item['sidebar']->label ?: $item['widget']->label,
+                'label' => $item['sidebar']->localizedLabel() ?: $item['widget']->label,
                 'html' => $item['widget']->render($item['sidebar'])->render(),
             ])
             ->values()
