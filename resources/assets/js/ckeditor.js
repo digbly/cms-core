@@ -82,6 +82,58 @@ function editorConfig(root) {
     };
 }
 
+const MEDIA_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M6.5 8.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"></path><path d="M3 16h14a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1Zm1-1.5v-2.7l2.3-2.3 2.2 2.2 1.5-1.5 3.5 3.5v0.8H4Z"></path></svg>';
+
+/**
+ * Add an "insert from media library" button to the CKEditor toolbar. The CDN
+ * Classic build does not expose its UI classes, so we borrow the ButtonView
+ * constructor from an existing toolbar item and append it through the public
+ * toolbar view collection API.
+ */
+function addMediaButton(editor, root) {
+    const toolbar = editor.ui.view.toolbar;
+    const items = toolbar?.items;
+
+    if (!items) {
+        return;
+    }
+
+    const current = Array.from(items);
+    const label = root.dataset.richEditorMediaLabel || 'Insert image';
+
+    if (current.some((item) => item.label === label)) {
+        return;
+    }
+
+    const sample = current.find((item) => typeof item.icon === 'string' && typeof item.label === 'string');
+
+    if (!sample) {
+        return;
+    }
+
+    const ButtonView = sample.constructor;
+    const button = new ButtonView(editor.locale);
+
+    button.set({
+        label,
+        tooltip: label,
+        withText: false,
+        icon: MEDIA_ICON,
+    });
+
+    button.on('execute', () => {
+        openMediaPicker((item) => insertImage(root, item.url, item.alt || item.title || ''));
+    });
+
+    const linkIndex = current.findIndex((item) => item.label === 'Link');
+
+    if (linkIndex !== -1) {
+        items.add(button, linkIndex + 1);
+    } else {
+        items.add(button);
+    }
+}
+
 function initRoot(root) {
     if (root.dataset.richEditorReady === '1') {
         return;
@@ -121,6 +173,10 @@ function initRoot(root) {
                     source.value = editor.getData();
                     source.dispatchEvent(new Event('input', { bubbles: true }));
                 });
+
+                if (root.dataset.richEditorMedia === '1') {
+                    addMediaButton(editor, root);
+                }
 
                 return editor;
             });
@@ -255,24 +311,6 @@ function insertImage(root, url, alt) {
         editor.model.change((writer) => writer.setAttribute('alt', alt, selected));
     }
 }
-
-document.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-rich-editor-media]');
-
-    if (!button) {
-        return;
-    }
-
-    const root = button.closest('[data-rich-editor-root]');
-
-    if (!root) {
-        return;
-    }
-
-    openMediaPicker((item) => {
-        insertImage(root, item.url, item.alt || item.title || '');
-    });
-});
 
 window.RichEditor = {
     init: initRichEditors,

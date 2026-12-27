@@ -85,17 +85,14 @@ Alpine.data('themeToggle', () => ({
 }));
 
 Alpine.data('adminShell', () => ({
-    collapsed: (() => {
-        try {
-            return window.localStorage.getItem('admin-sidebar-collapsed') === '1';
-        } catch {
-            return false;
-        }
-    })(),
+    // The layout's head script has already applied the stored state to <html>.
+    collapsed: document.documentElement.classList.contains('sidebar-collapsed'),
     mobileOpen: false,
 
     init() {
         this.$watch('collapsed', (value) => {
+            document.documentElement.classList.toggle('sidebar-collapsed', value);
+
             try {
                 window.localStorage.setItem('admin-sidebar-collapsed', value ? '1' : '0');
             } catch {

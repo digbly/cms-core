@@ -1,6 +1,7 @@
 @import "tailwindcss" source(none);
 
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant sidebar-collapsed (&:where(.sidebar-collapsed *));
 
 @source "../js";
 @source "../../admin";
