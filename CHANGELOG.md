@@ -3,6 +3,26 @@
 All notable changes to `digbly/core` are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-27
+
+- Add github:release command to publish GitHub releases
+- Replace menu builder move buttons with drag-based reordering
+- Add shared slug auto-generation for admin forms
+- Add per-locale translation tabs to the admin page form
+- Narrow page and post form sidebars on lg screens
+- Add admin language management and translation editor
+- refactor: Replace @doHook directives with @do_action for consistency across Blade templates
+- refactor: Replace @action directives with @doHook for consistency in Blade templates
+- feat: Implement hooks system for actions and filters
+- feat: implement chunked file upload for media library
+- feat: add media button to CKEditor and improve sidebar collapse functionality
+- Enhance sidebar behavior and styling for collapsed state in admin layout
+- Add template selection to page form and update translations
+- Add general and social settings pages; update routes and controller methods
+- Refactor branding and update translations for Digbly
+- Add create and edit page functionality with form views; update routes and permissions
+- Update .gitignore and adjust blog navigation labels; modify priority settings in service providers and dashboard test
+
 ## [1.0.0] - 2026-12-26
 
 First stable release.
@@ -27,4 +47,5 @@ First stable release.
 
 - The package is licensed under CPAL-1.0 instead of MIT.
 
+[1.1.0]: https://github.com/digbly/cms-core/releases/tag/v1.1.0
 [1.0.0]: https://github.com/digbly/cms-core/releases/tag/v1.0.0
