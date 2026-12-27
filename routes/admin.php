@@ -40,9 +40,12 @@ Route::middleware(['auth:web'])
             ->name('admin.dashboard');
 
         Route::middleware(RequireAdminPermission::class.':'.SettingPermission::Manage->value)
+            ->prefix('settings')
+            ->name('admin.settings.')
             ->group(function () {
-                Route::get('settings', [SettingController::class, 'edit'])->name('admin.settings.edit');
-                Route::put('settings', [SettingController::class, 'store'])->name('admin.settings.update');
+                Route::get('general', [SettingController::class, 'general'])->name('general');
+                Route::get('social', [SettingController::class, 'social'])->name('social');
+                Route::put('/', [SettingController::class, 'store'])->name('update');
             });
 
         Route::middleware(RequireAdminPermission::class.':'.UserPermission::Manage->value)

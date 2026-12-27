@@ -23,9 +23,9 @@ class SettingController extends Controller
     }
 
     /**
-     * Show the settings form.
+     * Show the general settings form.
      */
-    public function edit(AdminTranslations $translations): View
+    public function general(AdminTranslations $translations): View
     {
         $settings = $this->payload();
         $previewSettings = [];
@@ -35,8 +35,8 @@ class SettingController extends Controller
             $previewSettings[$key] = is_string($oldValue) ? $oldValue : ($settings[$key] ?? null);
         }
 
-        return view('admin::settings.index', [
-            'title' => __('admin.nav.settings'),
+        return view('admin::settings.general', [
+            'title' => __('admin.settings.general.title'),
             'settings' => $settings,
             'locales' => $translations->locales(),
             'languages' => Language::languages()
@@ -47,6 +47,17 @@ class SettingController extends Controller
                 ->values()
                 ->all(),
             'media' => $this->mediaPreviews($previewSettings),
+        ]);
+    }
+
+    /**
+     * Show the social login settings form.
+     */
+    public function social(): View
+    {
+        return view('admin::settings.social', [
+            'title' => __('admin.settings.social.title'),
+            'settings' => $this->payload(),
             'socialProviders' => collect(SocialProvider::cases())
                 ->map(fn (SocialProvider $provider): array => [
                     'value' => $provider->value,

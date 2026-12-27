@@ -33,7 +33,6 @@ class AdminServiceProvider extends ServiceProvider
         Route::middleware('web')->group(fn () => $this->loadRoutesFrom($root.'/routes/admin.php'));
 
         $this->registerNavigation();
-        $this->registerMenuLocations();
         $this->registerSettings();
         $this->registerAdminTranslations();
         $this->registerSitemaps();
@@ -54,24 +53,6 @@ class AdminServiceProvider extends ServiceProvider
     {
         AdminTranslation::make('admin', fn (): array => [
             'path' => dirname(__DIR__, 3).'/resources/admin/lang',
-        ]);
-    }
-
-    /**
-     * Register the navigation menu locations a menu can be assigned to.
-     *
-     * These live here rather than in the front end because the admin API must
-     * expose them even when no theme is booted for the current request. Themes
-     * may register additional locations through the same facade.
-     */
-    protected function registerMenuLocations(): void
-    {
-        NavMenu::make('primary', fn () => [
-            'label' => __('admin.navMenu.primary'),
-        ]);
-
-        NavMenu::make('footer', fn () => [
-            'label' => __('admin.navMenu.footer'),
         ]);
     }
 
@@ -114,11 +95,29 @@ class AdminServiceProvider extends ServiceProvider
 
         Menu::make('settings', fn () => [
             'label' => __('admin.nav.settings'),
-            'to' => '/settings',
             'icon' => 'settings',
-            'permission' => SettingPermission::Manage->value,
             'position' => $position,
             'priority' => 70,
+        ]);
+
+        Menu::make('settings.general', fn () => [
+            'label' => __('admin.settings.general.title'),
+            'to' => '/settings/general',
+            'icon' => 'globe',
+            'permission' => SettingPermission::Manage->value,
+            'parent' => 'settings',
+            'position' => $position,
+            'priority' => 10,
+        ]);
+
+        Menu::make('settings.social', fn () => [
+            'label' => __('admin.settings.social.title'),
+            'to' => '/settings/social',
+            'icon' => 'share-2',
+            'permission' => SettingPermission::Manage->value,
+            'parent' => 'settings',
+            'position' => $position,
+            'priority' => 20,
         ]);
 
         Menu::make('appearance', fn () => [
@@ -155,7 +154,7 @@ class AdminServiceProvider extends ServiceProvider
             'permission' => ThemePermission::View->value,
             'parent' => 'appearance',
             'position' => $position,
-            'priority' => 10,
+            'priority' => 99,
         ]);
 
         Menu::make('pages', fn () => [
@@ -164,7 +163,7 @@ class AdminServiceProvider extends ServiceProvider
             'icon' => 'file-text',
             'permission' => PagePermission::View->value,
             'position' => $position,
-            'priority' => 40,
+            'priority' => 20,
         ]);
     }
 
