@@ -4,22 +4,28 @@ namespace Digbly\Core\Admin\Http\Controllers\Admin;
 
 use Digbly\Core\Admin\Enums\MediaPermission;
 use Digbly\Core\Admin\Http\Controllers\Admin\Concerns\AuthorizesAdmin;
+use Digbly\Core\Admin\Support\ChunkedMediaUpload;
+use Digbly\Core\Admin\Support\MediaUploadSettings;
 use Digbly\Core\Http\Controllers\Controller;
+use Digbly\Core\Http\Requests\Admin\BulkDestroyMediaRequest;
 use Digbly\Core\Http\Requests\Admin\IndexMediaRequest;
+use Digbly\Core\Http\Requests\Admin\StoreMediaChunkRequest;
 use Digbly\Core\Http\Requests\Admin\StoreMediaRequest;
 use Digbly\Core\Http\Requests\Admin\UpdateMediaRequest;
 use Digbly\Core\Http\Resources\MediaResource;
 use Digbly\Core\Models\MediaItem;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class MediaController extends Controller
 {
     use AuthorizesAdmin;
 
-    public function index(IndexMediaRequest $request): View
+    public function index(IndexMediaRequest $request): View|RedirectResponse
     {
         $filters = $request->validated() + [
             'search' => null,
@@ -60,6 +66,11 @@ class MediaController extends Controller
             ->withQueryString()
             ->through(fn (MediaItem $item): array => MediaResource::make($item)->resolve());
 
+        // Deleting the last items of a page would otherwise leave it empty.
+        if ($items->isEmpty() && $items->currentPage() > 1) {
+            return redirect($items->url($items->lastPage()));
+        }
+
         return view('admin::media.index', [
             'title' => __('admin.media.title'),
             'items' => $items,
@@ -73,6 +84,7 @@ class MediaController extends Controller
                 'update' => $this->allows($request, MediaPermission::MediaUpdate->value),
                 'delete' => $this->allows($request, MediaPermission::MediaDelete->value),
             ],
+            'upload' => MediaUploadSettings::uploaderConfig(),
         ]);
     }
 
@@ -132,6 +144,34 @@ class MediaController extends Controller
         return back()->with('success', __('admin.media.notices.uploaded'));
     }
 
+    /**
+     * Receive one chunk of an upload started by the admin UI.
+     */
+    public function storeChunk(StoreMediaChunkRequest $request): JsonResponse
+    {
+        $data = $request->validated();
+
+        $item = $this->chunkedUpload($request, $data['upload_id'])->receive(
+            $request->file('chunk'),
+            (int) $data['chunk_index'],
+            (int) $data['total_chunks'],
+            (int) $data['file_size'],
+            basename(str_replace('\\', '/', $data['file_name'])),
+        );
+
+        return response()->json([
+            'done' => $item !== null,
+            'data' => $item === null ? null : MediaResource::make($item)->resolve(),
+        ]);
+    }
+
+    public function destroyChunk(Request $request, string $uploadId): JsonResponse
+    {
+        $this->chunkedUpload($request, $uploadId)->discard();
+
+        return response()->json(status: 204);
+    }
+
     public function update(UpdateMediaRequest $request, MediaItem $media): RedirectResponse
     {
         $media->update($request->validated());
@@ -144,5 +184,18 @@ class MediaController extends Controller
         $media->delete();
 
         return back()->with('success', __('admin.media.notices.deleted'));
+    }
+
+    public function bulkDestroy(BulkDestroyMediaRequest $request): RedirectResponse
+    {
+        // Delete one by one so the media library removes the files.
+        MediaItem::query()->findMany($request->validated('ids'))->each->delete();
+
+        return back()->with('success', __('admin.media.notices.deleted'));
+    }
+
+    protected function chunkedUpload(Request $request, string $uploadId): ChunkedMediaUpload
+    {
+        return new ChunkedMediaUpload((string) $request->user()->getKey(), $uploadId);
     }
 }

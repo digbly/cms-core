@@ -45,7 +45,6 @@
             'admin.media.deleteDialog.description',
             'Are you sure you want to delete this file? This cannot be undone.'
         );
-        $uploadingMessage = trans_or('admin.media.dropzone.uploading', 'Uploading...');
         $copyUrlLabel = trans_or('admin.media.details.copyUrl', 'Copy URL');
         $copiedLabel = trans_or('admin.media.details.copied', 'Copied');
 
@@ -65,7 +64,7 @@
         $tabs = [
             ['key' => 'all', 'label' => trans_or('admin.media.filters.all', 'All media'), 'icon' => 'folder-open'],
             ['key' => 'image', 'label' => trans_or('admin.media.filters.image', 'Images'), 'icon' => 'image'],
-            ['key' => 'document', 'label' => trans_or('admin.media.filters.document', 'Documents'), 'icon' => 'folder-open'],
+            ['key' => 'document', 'label' => trans_or('admin.media.filters.document', 'Files'), 'icon' => 'file-text'],
         ];
         $activeType = $filters['type'] ?? 'all';
     @endphp
@@ -76,9 +75,8 @@
             detailOpen: @js($initialDetail !== null),
             deleteTarget: null,
             copiedId: null,
-            uploading: false,
-            uploadCount: 0,
-            dragging: false,
+            selected: [],
+            bulkOpen: false,
             updateUrlTemplate: @js(route('admin.media.update', ['media' => '__MEDIA__'])),
             deleteUrlTemplate: @js(route('admin.media.destroy', ['media' => '__MEDIA__'])),
             deleteMessage: @js($deleteMessage),
@@ -148,21 +146,31 @@
                     }
                 }, 1600);
             },
-            onDrop(event) {
-                this.dragging = false;
-                const files = event.dataTransfer ? event.dataTransfer.files : null;
-                const form = event.currentTarget ? event.currentTarget.closest('form') : null;
-                const input = this.$refs.fileInput;
+            pageIds() {
+                return Array.from(document.querySelectorAll('#media-results [data-media-id]'), (node) => node.dataset.mediaId);
+            },
+            toggleAll() {
+                const ids = this.pageIds();
+                this.selected = ids.every((id) => this.selected.includes(id)) ? [] : ids;
+            },
+            async refreshLibrary() {
+                try {
+                    const response = await fetch(window.location.href, { headers: { Accept: 'text/html' }, credentials: 'same-origin' });
 
-                if (!files || files.length === 0 || !form || !input) {
-                    return;
+                    if (!response.ok) {
+                        throw new Error(`Request failed with status ${response.status}`);
+                    }
+
+                    const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+                    document.getElementById('media-results').innerHTML = page.getElementById('media-results').innerHTML;
+                    this.selected = this.selected.filter((id) => this.pageIds().includes(id));
+                } catch (error) {
+                    console.error('Failed to refresh the media library.', error);
+                    window.location.reload();
                 }
-
-                input.files = files;
-                form.requestSubmit();
             },
         }"
-        @keydown.escape.window="if (deleteTarget) closeDelete(); else if (detailOpen) closeDetail();"
+        @keydown.escape.window="if (bulkOpen) bulkOpen = false; else if (deleteTarget) closeDelete(); else if (detailOpen) closeDetail();"
     >
         <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div class="min-w-0">
@@ -172,50 +180,36 @@
         </div>
 
         @if ($abilities['create'])
-            <form
-                method="POST"
-                action="{{ route('admin.media.store') }}"
-                enctype="multipart/form-data"
+            <div
+                x-data="mediaUploader(@js($upload))"
+                @media-uploaded="refreshLibrary()"
+                @dragenter.window="dragEnter($event)"
+                @dragover.window="dragOver($event)"
+                @dragleave.window="dragLeave($event)"
+                @drop.window="drop($event)"
                 class="mb-6"
-                @submit="uploading = true; uploadCount = $refs.fileInput && $refs.fileInput.files ? $refs.fileInput.files.length : 0"
             >
-                @csrf
-                <input
-                    x-ref="fileInput"
-                    type="file"
-                    name="files[]"
-                    multiple
-                    accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx"
-                    class="hidden"
-                    @change="if ($event.target.files.length && !uploading) $event.target.form.requestSubmit()"
-                />
+                <input x-ref="fileInput" type="file" multiple :accept="accept" class="hidden" @change="addFiles($event.target.files); $event.target.value = ''" />
 
-                <div
-                    role="button"
-                    tabindex="0"
-                    :aria-busy="uploading.toString()"
-                    @click="if (!uploading) $refs.fileInput.click()"
-                    @keydown.enter.prevent="if (!uploading) $refs.fileInput.click()"
-                    @keydown.space.prevent="if (!uploading) $refs.fileInput.click()"
-                    @dragover.prevent="dragging = true"
-                    @dragleave.prevent="dragging = false"
-                    @drop.prevent="onDrop($event)"
-                    :class="[
-                        dragging
-                            ? 'border-indigo-500 bg-indigo-500/5'
-                            : 'border-slate-300 hover:border-indigo-400 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-900/40',
-                        uploading ? 'pointer-events-none opacity-70' : '',
-                    ]"
-                    class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-colors"
+                <button
+                    type="button"
+                    @click="$refs.fileInput.click()"
+                    class="flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 px-6 py-8 text-center transition-colors hover:border-indigo-400 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-900/40"
                 >
                     <i data-lucide="upload-cloud" class="h-6 w-6 text-slate-400"></i>
-                    <p class="text-sm font-medium text-slate-700 dark:text-slate-200">
-                        <span x-show="!uploading">{{ trans_or('admin.media.dropzone.title', 'Click or drag files here to upload') }}</span>
-                        <span x-show="uploading" x-cloak x-text="@js($uploadingMessage).replace(/\{\{count\}\}/g, String(uploadCount))"></span>
-                    </p>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">{{ trans_or('admin.media.dropzone.hint', 'Images, PDF and documents up to 10MB each.') }}</p>
+                    <span class="text-sm font-medium text-slate-700 dark:text-slate-200">{{ trans_or('admin.media.dropzone.title', 'Click or drag files here to upload') }}</span>
+                    <span class="text-xs text-slate-500 dark:text-slate-400">{{ __('admin.media.dropzone.hint', ['size' => \Digbly\Core\Admin\Support\MediaUploadSettings::formatSize($upload['maxSize'])]) }}</span>
+                </button>
+
+                @include('admin::media.partials.upload-queue')
+
+                <div x-show="dragging" x-cloak class="pointer-events-none fixed inset-0 z-[60] flex items-center justify-center bg-indigo-600/20 p-6 backdrop-blur-sm">
+                    <div class="flex h-full w-full flex-col items-center justify-center gap-3 rounded-3xl border-4 border-dashed border-indigo-500 text-indigo-700 dark:text-indigo-200">
+                        <i data-lucide="upload-cloud" class="h-10 w-10"></i>
+                        <p class="text-lg font-semibold">{{ __('admin.media.upload.drop') }}</p>
+                    </div>
                 </div>
-            </form>
+            </div>
         @endif
 
         <div class="mb-4 flex flex-wrap items-center gap-3">
@@ -256,6 +250,25 @@
             </form>
         </div>
 
+        <div id="media-results">
+        @if ($abilities['delete'] && count($rows) > 0)
+            <div class="mb-3 flex min-h-9 flex-wrap items-center gap-2 text-xs">
+                <button type="button" @click="toggleAll()" class="rounded-lg border border-slate-200 px-3 py-1.5 font-medium text-slate-600 hover:bg-slate-100 dark:border-white/10 dark:text-slate-300 dark:hover:bg-slate-800">
+                    {{ __('admin.media.bulk.selectAll') }}
+                </button>
+
+                <div x-show="selected.length > 0" x-cloak class="flex flex-wrap items-center gap-2">
+                    <span class="font-medium text-slate-600 dark:text-slate-300" x-text="@js(__('admin.media.bulk.selected')).replace('__COUNT__', selected.length)"></span>
+                    <button type="button" @click="selected = []" class="rounded-lg px-2 py-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        {{ __('admin.media.bulk.clear') }}
+                    </button>
+                    <x-ui.button variant="danger" size="xs" icon="trash-2" @click="bulkOpen = true">
+                        {{ __('admin.media.bulk.delete') }}
+                    </x-ui.button>
+                </div>
+            </div>
+        @endif
+
         @if (count($rows) === 0)
             <x-ui.card>
                 <div class="flex flex-col items-center justify-center px-6 py-14 text-center">
@@ -269,7 +282,17 @@
         @else
             <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
                 @foreach ($rows as $item)
-                    <div class="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/5 transition hover:-translate-y-0.5 hover:shadow-md dark:border-white/10 dark:bg-slate-900/60 dark:shadow-black/20">
+                    <div
+                        data-media-id="{{ $item['id'] }}"
+                        :class="selected.includes(@js($item['id'])) ? 'ring-2 ring-indigo-500' : ''"
+                        class="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/5 transition hover:-translate-y-0.5 hover:shadow-md dark:border-white/10 dark:bg-slate-900/60 dark:shadow-black/20"
+                    >
+                        @if ($abilities['delete'])
+                            <label class="absolute left-2 top-2 z-10 flex cursor-pointer rounded-md bg-white/90 p-1 shadow-sm dark:bg-slate-900/90">
+                                <input type="checkbox" value="{{ $item['id'] }}" x-model="selected" aria-label="{{ $item['title'] ?? $item['file_name'] }}" class="h-4 w-4 accent-indigo-600" />
+                            </label>
+                        @endif
+
                         <button
                             type="button"
                             @click="openDetail(@js($item))"
@@ -284,7 +307,19 @@
                                     class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                                 />
                             @else
-                                <i data-lucide="file-text" class="h-8 w-8 text-slate-400"></i>
+                                @php
+                                    $mime = (string) $item['mime_type'];
+                                    $icon = match (true) {
+                                        str_starts_with($mime, 'video/') => 'film',
+                                        str_starts_with($mime, 'audio/') => 'music',
+                                        $mime === 'application/zip' => 'file-archive',
+                                        default => 'file-text',
+                                    };
+                                @endphp
+                                <span class="flex flex-col items-center gap-1.5 text-slate-400">
+                                    <i data-lucide="{{ $icon }}" class="h-8 w-8"></i>
+                                    <span class="text-[10px] font-semibold uppercase">{{ $item['extension'] }}</span>
+                                </span>
                             @endif
                         </button>
 
@@ -325,6 +360,7 @@
         @endif
 
         <x-ui.pagination :paginator="$items" class="mt-6" />
+        </div>
 
         {{-- Details --}}
         <div
@@ -355,7 +391,15 @@
                                 <img :src="detail.url" :alt="detail.alt ?? ''" class="max-h-60 object-contain" />
                             </template>
 
-                            <template x-if="detail && !detail.is_image && detail.url">
+                            <template x-if="detailOpen && detail && detail.url && detail.mime_type?.startsWith('video/')">
+                                <video :src="detail.url" controls preload="metadata" class="max-h-60 w-full"></video>
+                            </template>
+
+                            <template x-if="detailOpen && detail && detail.url && detail.mime_type?.startsWith('audio/')">
+                                <audio :src="detail.url" controls preload="metadata" class="w-full px-3"></audio>
+                            </template>
+
+                            <template x-if="detail && !detail.is_image && detail.url && !/^(video|audio)\//.test(detail.mime_type ?? '')">
                                 <a :href="detail.url" target="_blank" rel="noreferrer" class="flex flex-col items-center gap-2 text-sm text-indigo-600 dark:text-indigo-400">
                                     <i data-lucide="external-link" class="h-6 w-6"></i>
                                     {{ trans_or('admin.media.details.openInNewTab', 'Open in new tab') }}
@@ -489,5 +533,32 @@
                 </div>
             </div>
         </div>
+
+        @if ($abilities['delete'])
+            <div x-show="bulkOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4">
+                <div class="absolute inset-0 bg-slate-950/50 backdrop-blur-sm" @click="bulkOpen = false"></div>
+
+                <div role="dialog" aria-modal="true" aria-labelledby="bulk-delete-title" class="relative w-full max-w-md rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-slate-900">
+                    <h2 id="bulk-delete-title" class="mb-3 text-lg font-semibold tracking-tight text-slate-900 dark:text-white">{{ __('admin.media.deleteDialog.title') }}</h2>
+                    <p class="mb-5 text-sm text-slate-600 dark:text-slate-300" x-text="@js(__('admin.media.bulk.confirm')).replace('__COUNT__', selected.length)"></p>
+
+                    <div class="flex justify-end gap-2">
+                        <x-ui.button variant="secondary" @click="bulkOpen = false">
+                            {{ __('admin.media.deleteDialog.cancel') }}
+                        </x-ui.button>
+                        <form method="POST" action="{{ route('admin.media.bulk-destroy') }}">
+                            @csrf
+                            @method('DELETE')
+                            <template x-for="id in selected" :key="id">
+                                <input type="hidden" name="ids[]" :value="id" />
+                            </template>
+                            <x-ui.button type="submit" variant="danger">
+                                {{ __('admin.media.deleteDialog.confirm') }}
+                            </x-ui.button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        @endif
     </div>
 @endsection

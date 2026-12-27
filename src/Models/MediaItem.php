@@ -16,6 +16,8 @@ class MediaItem extends Model implements HasMedia
 {
     use HasFactory, HasUuids, InteractsWithMedia;
 
+    public const MAX_CONVERTIBLE_SIZE = 20 * 1024 * 1024;
+
     protected $table = 'media_items';
 
     protected $fillable = [
@@ -38,6 +40,12 @@ class MediaItem extends Model implements HasMedia
 
     public function registerMediaConversions(?Media $media = null): void
     {
+        // Decoding a huge image in the request would exhaust PHP's memory; the
+        // original file is served instead.
+        if ($media !== null && $media->size > self::MAX_CONVERTIBLE_SIZE) {
+            return;
+        }
+
         $this->addMediaConversion('thumb')
             ->fit(Fit::Max, 400, 400)
             ->nonQueued();

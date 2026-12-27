@@ -52,7 +52,13 @@ return [
      * The maximum file size of an item in bytes.
      * Adding a larger file will result in an exception.
      */
-    'max_file_size' => 1024 * 1024 * 10, // 10MB
+    'max_file_size' => (int) env('MEDIA_MAX_FILE_SIZE', 1024 * 1024 * 100), // 100MB
+
+    /*
+     * Size of each part sent by the admin chunk upload, in bytes. Keep it below
+     * PHP's `upload_max_filesize` (2MB) and nginx's `client_max_body_size` (1MB).
+     */
+    'chunk_size' => 1024 * 900, // 900KB
 
     /*
      * Uploads whose file name contains any of these extensions will be rejected.

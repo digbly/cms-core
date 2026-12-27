@@ -40,9 +40,9 @@ class StoreMediaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'file' => ['required_without:files', 'file', 'max:10240', 'mimes:'.self::MIMES],
+            'file' => ['required_without:files', 'file', 'max:10240', 'mimes:'.self::MIMES, 'extensions:'.self::MIMES],
             'files' => ['required_without:file', 'array', 'max:20'],
-            'files.*' => ['file', 'max:10240', 'mimes:'.self::MIMES],
+            'files.*' => ['file', 'max:10240', 'mimes:'.self::MIMES, 'extensions:'.self::MIMES],
             'title' => ['nullable', 'string', 'max:255'],
             'alt' => ['nullable', 'string', 'max:255'],
             'caption' => ['nullable', 'string'],

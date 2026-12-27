@@ -26,8 +26,11 @@ export function registerMediaPicker(Alpine) {
         error: null,
         requestId: 0,
 
-        get listUrl() {
-            return this.$el.dataset.listUrl ?? '/admin/media/list';
+        listUrl: '/admin/media/list',
+
+        init() {
+            // Resolved once: `$el` differs when called from a nested component.
+            this.listUrl = this.$el.dataset.listUrl ?? this.listUrl;
         },
 
         openPicker(detail = {}) {
@@ -103,6 +106,15 @@ export function registerMediaPicker(Alpine) {
                     this.loading = false;
                 }
             }
+        },
+
+        showLatest() {
+            if (!this.open) {
+                return;
+            }
+
+            this.search = '';
+            this.searchNow();
         },
 
         searchNow() {

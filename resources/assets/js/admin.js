@@ -3,6 +3,7 @@ import Alpine from 'alpinejs';
 import Sortable from 'sortablejs';
 import { observeIcons } from './icons';
 import { openMediaPicker, registerMediaPicker } from './media-picker';
+import { registerMediaUploader } from './media-uploader';
 import { initRichEditors } from './ckeditor';
 
 const THEME_STORAGE_KEY = 'admin-theme';
@@ -107,6 +108,7 @@ Alpine.data('adminShell', () => ({
 }));
 
 registerMediaPicker(Alpine);
+registerMediaUploader(Alpine);
 
 applyTheme(storedTheme());
 

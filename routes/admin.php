@@ -76,6 +76,16 @@ Route::middleware(['auth:web'])
             Route::post('/', [MediaController::class, 'store'])
                 ->middleware(RequireAdminPermission::class.':'.MediaPermission::MediaCreate->value)
                 ->name('store');
+            Route::post('chunk', [MediaController::class, 'storeChunk'])
+                ->middleware(RequireAdminPermission::class.':'.MediaPermission::MediaCreate->value)
+                ->name('chunk.store');
+            Route::delete('chunk/{uploadId}', [MediaController::class, 'destroyChunk'])
+                ->middleware(RequireAdminPermission::class.':'.MediaPermission::MediaCreate->value)
+                ->whereUuid('uploadId')
+                ->name('chunk.destroy');
+            Route::delete('bulk', [MediaController::class, 'bulkDestroy'])
+                ->middleware(RequireAdminPermission::class.':'.MediaPermission::MediaDelete->value)
+                ->name('bulk-destroy');
             Route::put('{media}', [MediaController::class, 'update'])
                 ->middleware(RequireAdminPermission::class.':'.MediaPermission::MediaUpdate->value)
                 ->name('update');

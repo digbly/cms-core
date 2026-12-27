@@ -1,3 +1,11 @@
+@php
+    $pickerUser = value($authUser ?? null);
+    $canUpload = array_intersect(
+        ['*', \Digbly\Core\Admin\Enums\MediaPermission::MediaCreate->value],
+        $pickerUser['permissions'] ?? []
+    ) !== [];
+@endphp
+
 <div
     x-data="mediaPicker"
     data-list-url="{{ route('admin.media.list') }}"
@@ -23,6 +31,31 @@
         </div>
 
         <div class="space-y-4">
+            @if ($canUpload)
+                <div
+                    x-data="mediaUploader(@js(\Digbly\Core\Admin\Support\MediaUploadSettings::uploaderConfig(\Digbly\Core\Admin\Support\MediaUploadSettings::IMAGE_EXTENSIONS)))"
+                    @media-uploaded="showLatest()"
+                    @dragenter="dragEnter($event)"
+                    @dragover="dragOver($event)"
+                    @dragleave="dragLeave($event)"
+                    @drop="drop($event)"
+                >
+                    <input x-ref="fileInput" type="file" multiple :accept="accept" class="hidden" @change="addFiles($event.target.files); $event.target.value = ''" />
+
+                    <button
+                        type="button"
+                        @click="$refs.fileInput.click()"
+                        :class="dragging ? 'border-indigo-500 bg-indigo-500/5' : 'border-slate-300 dark:border-slate-700'"
+                        class="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-3 text-sm font-medium text-slate-600 transition hover:border-indigo-400 dark:text-slate-300"
+                    >
+                        <i data-lucide="upload-cloud" class="h-4 w-4"></i>
+                        {{ __('admin.media.dropzone.title') }}
+                    </button>
+
+                    @include('admin::media.partials.upload-queue')
+                </div>
+            @endif
+
             <div class="relative flex items-center">
                 <div class="pointer-events-none absolute left-3.5 flex items-center text-slate-400">
                     <i data-lucide="search" class="h-4 w-4"></i>
