@@ -62,7 +62,7 @@ class BlogServiceProvider extends ServiceProvider
             'label' => __('blog.nav.blog'),
             'icon' => 'book-open',
             'position' => $position,
-            'priority' => 20,
+            'priority' => 30,
         ]);
 
         Menu::make('blog-posts', fn () => [

@@ -100,7 +100,7 @@ class AdminServiceProvider extends ServiceProvider
             'icon' => 'images',
             'permission' => MediaPermission::MediaView->value,
             'position' => $position,
-            'priority' => 30,
+            'priority' => 20,
         ]);
 
         Menu::make('users', fn () => [

@@ -110,9 +110,9 @@ return [
     ],
     'nav' => [
         'blog' => 'Blog',
-        'blogCategories' => 'Blog Categories',
-        'blogComments' => 'Blog Comments',
-        'blogPosts' => 'Blog Posts',
+        'blogCategories' => 'Categories',
+        'blogComments' => 'Comments',
+        'blogPosts' => 'Posts',
     ],
     'posts' => [
         'actions' => [
