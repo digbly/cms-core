@@ -170,6 +170,31 @@ class LocalizedBuilderContentTest extends FeatureTestCase
         $this->assertSame('Welcome', $block['translations']['en']['fields']['title']);
     }
 
+    public function test_json_saves_return_ids_by_submitted_position(): void
+    {
+        $admin = $this->admin();
+        $content = [['widget' => 'unknown'], ['widget' => 'recent-posts', 'label' => 'Fresh']];
+
+        $ids = $this->actingAs($admin, 'web')
+            ->putJson('/admin/widgets/sidebar', ['content' => $content])
+            ->assertOk()
+            ->json('ids');
+
+        $this->assertSame([1 => ThemeSidebar::query()->value('id')], $ids);
+
+        $response = $this->actingAs($admin, 'web')
+            ->postJson('/admin/customize', [
+                'theme_setting' => ['home_page' => $this->page->id],
+                'blocks' => ['content' => [['block' => 'unknown'], ['block' => 'hero']]],
+                'blocks_page_id' => $this->page->id,
+                'widgets' => ['sidebar' => [['id' => $ids[1], 'widget' => 'recent-posts']]],
+            ])
+            ->assertOk();
+
+        $this->assertSame($this->page->blocks()->value('id'), $response->json('blocks.content.1'));
+        $this->assertSame($ids[1], $response->json('widgets.sidebar.0'));
+    }
+
     private function admin(): User
     {
         return User::factory()->create(['is_super_admin' => true]);

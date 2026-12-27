@@ -9,6 +9,7 @@ use Digbly\Core\Admin\Http\Requests\Admin\WidgetUpdateRequest;
 use Digbly\Core\Admin\Support\WidgetCatalog;
 use Digbly\Core\Facades\Sidebar;
 use Digbly\Core\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -28,16 +29,21 @@ class WidgetController extends Controller
         ]);
     }
 
-    public function update(WidgetUpdateRequest $request, string $sidebar): RedirectResponse
+    public function update(WidgetUpdateRequest $request, string $sidebar): RedirectResponse|JsonResponse
     {
         abort_if(Sidebar::get($sidebar) === null, 404);
 
-        app(UpdateSidebarWidgets::class)->handle(
+        $ids = app(UpdateSidebarWidgets::class)->handle(
             $sidebar,
             $request->input('content', []),
             $request->validated('locale') ?? app()->getLocale(),
         );
 
-        return back()->with('success', __('admin.widgets.notices.saved'));
+        $message = __('admin.widgets.notices.saved');
+
+        // Saving in place keeps the unsaved changes of the other sidebars.
+        return $request->expectsJson()
+            ? response()->json(['message' => $message, 'ids' => $ids])
+            : back()->with('success', $message);
     }
 }

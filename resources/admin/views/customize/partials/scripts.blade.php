@@ -594,6 +594,31 @@
             },
 
             /* Publishing -------------------------------------------------- */
+            // Give new items their stored id, otherwise the next save would
+            // delete and recreate them. `sent` holds the submitted objects, so
+            // edits made while saving are not touched.
+            applySavedIds(sent, saved) {
+                Object.entries(saved || {}).forEach(([groupKey, ids]) => {
+                    Object.entries(ids || {}).forEach(([position, id]) => {
+                        const item = (sent[groupKey] || [])[position];
+
+                        if (item) {
+                            item.id = id;
+                        }
+                    });
+                });
+            },
+
+            snapshotItems(groups) {
+                const result = {};
+
+                Object.entries(groups || {}).forEach(([groupKey, items]) => {
+                    result[groupKey] = toList(items).slice();
+                });
+
+                return result;
+            },
+
             showNotice(type, message) {
                 this.notice = { type, message };
             },
@@ -611,6 +636,9 @@
 
                 this.isSaving = true;
                 this.notice = null;
+
+                const sentBlocks = this.snapshotItems(this.homeBlocks);
+                const sentWidgets = this.snapshotItems(this.widgetItems);
 
                 try {
                     const response = await fetch(boot.routes.update, {
@@ -638,6 +666,10 @@
                         return;
                     }
 
+                    const saved = await response.json();
+
+                    this.applySavedIds(sentBlocks, saved.blocks);
+                    this.applySavedIds(sentWidgets, saved.widgets);
                     this.showNotice('success', boot.i18n.saved);
                     this.reloadPreview();
                 } catch (error) {

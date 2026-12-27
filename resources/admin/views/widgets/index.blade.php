@@ -13,7 +13,6 @@
             'sidebarWidgets' => $sidebarWidgets,
             'locale' => $locale ?? app()->getLocale(),
             'defaultLocale' => $default_locale ?? app()->getLocale(),
-            'contentLocales' => $content_locales ?? [],
             'canUpdate' => $canUpdate,
             'updateUrls' => collect($sidebars)
                 ->mapWithKeys(fn (array $sidebar): array => [
@@ -76,13 +75,7 @@
                 sidebars: config.sidebars ?? [],
                 locale: config.locale ?? 'en',
                 defaultLocale: config.defaultLocale ?? 'en',
-                contentLocale: (config.contentLocales ?? []).includes(sessionStorage.getItem('widgets.contentLocale'))
-                    ? sessionStorage.getItem('widgets.contentLocale')
-                    : config.defaultLocale ?? 'en',
-
-                init() {
-                    this.$watch('contentLocale', (value) => sessionStorage.setItem('widgets.contentLocale', value));
-                },
+                contentLocale: config.defaultLocale ?? 'en',
                 canUpdate: !!config.canUpdate,
                 updateUrls: config.updateUrls ?? {},
                 messages: config.messages ?? {},
@@ -91,6 +84,7 @@
                 expanded: {},
                 processing: null,
                 error: null,
+                saved: null,
 
                 addWidget(widgetKey, sidebarKey) {
                     const widget = this.widgets.find((entry) => entry.key === widgetKey);
@@ -215,8 +209,10 @@
 
                     this.processing = sidebarKey;
                     this.error = null;
+                    this.saved = null;
 
-                    const content = (this.items[sidebarKey] ?? []).map((item) => {
+                    const sent = [...(this.items[sidebarKey] ?? [])];
+                    const content = sent.map((item) => {
                         const entry = {
                             widget: item.widget,
                             label: item.label,
@@ -236,10 +232,6 @@
                     try {
                         const response = await fetch(this.updateUrls[sidebarKey], {
                             method: 'PUT',
-                            // Do not follow the redirect: the browser reload below
-                            // renders the page so the flashed success notice set by
-                            // the controller is still available to the view.
-                            redirect: 'manual',
                             headers: {
                                 'Content-Type': 'application/json',
                                 'Accept': 'application/json',
@@ -249,12 +241,6 @@
                             credentials: 'same-origin',
                             body: JSON.stringify({ locale: this.locale, content }),
                         });
-
-                        if (response.type === 'opaqueredirect' || response.status === 0) {
-                            window.location.reload();
-
-                            return;
-                        }
 
                         if (response.status === 422) {
                             const payload = await response.json().catch(() => ({}));
@@ -268,7 +254,20 @@
                             throw new Error('Request failed with status ' + response.status);
                         }
 
-                        window.location.reload();
+                        const payload = await response.json();
+
+                        // Ids are keyed by submitted position. Assigning them to the
+                        // submitted objects keeps later saves from recreating them.
+                        Object.entries(payload.ids ?? {}).forEach(([position, id]) => {
+                            const item = sent[position];
+
+                            if (item) {
+                                item.id = id;
+                                item.label ||= this.widgets.find((entry) => entry.key === item.widget)?.label ?? '';
+                            }
+                        });
+
+                        this.saved = { sidebar: sidebarKey, message: payload.message };
                     } catch (error) {
                         console.error('Failed to save the sidebar.', error);
                         this.error = this.messages.saveFailed ?? 'Failed to save the sidebar.';
@@ -515,6 +514,14 @@
                                 <i data-lucide="x-circle" class="mt-0.5 h-4.5 w-4.5 shrink-0 text-rose-500"></i>
                                 <p x-text="error"></p>
                             </div>
+
+                            <p
+                                x-show="saved?.sidebar === @js($sidebarKey)"
+                                x-cloak
+                                x-text="saved?.message"
+                                role="status"
+                                class="mb-3 text-sm text-emerald-600 dark:text-emerald-400"
+                            ></p>
 
                             @if ($canUpdate)
                                 <div class="flex justify-end">

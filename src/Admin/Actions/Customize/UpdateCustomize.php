@@ -23,6 +23,8 @@ class UpdateCustomize
      * @param  array<string, mixed>|null  $blocks  Null leaves blocks untouched.
      * @param  array<string, mixed>|null  $widgets  Null leaves widgets untouched.
      * @param  string|null  $blocksPageId  The page the submitted block tree was loaded for.
+     * @return array{blocks: array<string, array<int, string>>, widgets: array<string, array<int, string>>}
+     *                                                                                                      Saved ids keyed by container or sidebar, then by the submitted position.
      */
     public function handle(
         array $setting,
@@ -31,7 +33,9 @@ class UpdateCustomize
         ?array $blocks = null,
         ?array $widgets = null,
         ?string $blocksPageId = null
-    ): void {
+    ): array {
+        $saved = ['blocks' => [], 'widgets' => []];
+
         $settings = app(SettingContract::class);
         $settings->locale($locale);
         $settings->sets($setting);
@@ -55,26 +59,30 @@ class UpdateCustomize
                 ]);
             }
 
-            DB::transaction(fn () => $this->syncBlocks((string) $homePageId, $blocks, $locale));
+            $saved['blocks'] = DB::transaction(fn (): array => $this->syncBlocks((string) $homePageId, $blocks, $locale));
         }
 
         if ($widgets !== null) {
-            $this->syncWidgets($widgets, $locale);
+            $saved['widgets'] = $this->syncWidgets($widgets, $locale);
         }
+
+        return $saved;
     }
 
     /**
      * @param  array<string, mixed>  $blocks
+     * @return array<string, array<int, string>>
      */
-    protected function syncBlocks(string $pageId, array $blocks, string $locale): void
+    protected function syncBlocks(string $pageId, array $blocks, string $locale): array
     {
         $page = Page::query()->find($pageId);
 
         if ($page === null) {
-            return;
+            return [];
         }
 
         $keptIds = [];
+        $savedIds = [];
 
         foreach ($blocks as $containerKey => $container) {
             if (! is_array($container)) {
@@ -84,7 +92,7 @@ class UpdateCustomize
             $items = isset($container['block']) ? [$container] : $container;
             $order = 1;
 
-            foreach ($items as $content) {
+            foreach ($items as $position => $content) {
                 if (! is_array($content) || empty($content['block'])) {
                     continue;
                 }
@@ -111,6 +119,7 @@ class UpdateCustomize
                 $block->save();
 
                 $keptIds[] = $block->id;
+                $savedIds[$containerKey][$position] = $block->id;
                 $order++;
             }
         }
@@ -120,19 +129,26 @@ class UpdateCustomize
             ->get()
             ->each
             ->delete();
+
+        return $savedIds;
     }
 
     /**
      * @param  array<string, mixed>  $widgets
+     * @return array<string, array<int, string>>
      */
-    protected function syncWidgets(array $widgets, string $locale): void
+    protected function syncWidgets(array $widgets, string $locale): array
     {
+        $savedIds = [];
+
         foreach ($widgets as $sidebarKey => $contents) {
             if (! is_array($contents) || Sidebar::get($sidebarKey) === null) {
                 continue;
             }
 
-            app(UpdateSidebarWidgets::class)->handle($sidebarKey, $contents, $locale);
+            $savedIds[$sidebarKey] = app(UpdateSidebarWidgets::class)->handle($sidebarKey, $contents, $locale);
         }
+
+        return $savedIds;
     }
 }

@@ -41,11 +41,11 @@ class CustomizeController extends Controller
         ]);
     }
 
-    public function update(SettingRequest $request): RedirectResponse
+    public function update(SettingRequest $request): RedirectResponse|JsonResponse
     {
         $data = $request->validated();
 
-        app(UpdateCustomize::class)->handle(
+        $saved = app(UpdateCustomize::class)->handle(
             $data['setting'] ?? [],
             $data['theme_setting'] ?? [],
             $data['locale'] ?? app()->getLocale(),
@@ -54,7 +54,12 @@ class CustomizeController extends Controller
             $request->filled('blocks_page_id') ? (string) $request->input('blocks_page_id') : null,
         );
 
-        return back()->with('success', __('admin.customize.notices.saved'));
+        $message = __('admin.customize.notices.saved');
+
+        // The customizer stays open, so it needs the ids of the new items.
+        return $request->expectsJson()
+            ? response()->json(['message' => $message, ...$saved])
+            : back()->with('success', $message);
     }
 
     /**

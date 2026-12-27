@@ -17,14 +17,16 @@ class UpdateSidebarWidgets
 {
     /**
      * @param  array<int, array<string, mixed>>  $contents
+     * @return array<int, string> Saved ids keyed by the submitted position.
      */
-    public function handle(string $sidebar, array $contents, string $locale): void
+    public function handle(string $sidebar, array $contents, string $locale): array
     {
-        DB::transaction(function () use ($sidebar, $contents, $locale): void {
+        return DB::transaction(function () use ($sidebar, $contents, $locale): array {
             $order = 1;
             $keptIds = [];
+            $savedIds = [];
 
-            foreach ($contents as $content) {
+            foreach ($contents as $position => $content) {
                 if (! is_array($content) || empty($content['widget'])) {
                     continue;
                 }
@@ -54,6 +56,7 @@ class UpdateSidebarWidgets
                 $item->save();
 
                 $keptIds[] = $item->id;
+                $savedIds[$position] = $item->id;
                 $order++;
             }
 
@@ -61,6 +64,8 @@ class UpdateSidebarWidgets
                 ->whereSidebar($sidebar)
                 ->whereNotIn('id', $keptIds)
                 ->delete();
+
+            return $savedIds;
         });
     }
 }
