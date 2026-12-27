@@ -58,8 +58,12 @@
             </div>
 
             <div class="border-t border-slate-100 bg-slate-50/50 p-4 dark:border-white/10 dark:bg-white/[0.01]">
+                <p x-show="flatItems.length > 1" x-cloak class="mb-3 text-xs text-slate-500 dark:text-slate-400">
+                    {{ trans_or('admin.menus.builder.dragHint', 'Drag items up or down to reorder, left or right to change their level.') }}
+                </p>
+
                 <div x-ref="builderList" class="space-y-2">
-                    <template x-for="(item, index) in flatItems" :key="item.id">
+                    <template x-for="item in flatItems" :key="item.id">
                         <div
                             data-menu-item
                             :data-id="item.id"
@@ -89,52 +93,6 @@
                                 </div>
 
                                 <div class="flex shrink-0 items-center gap-0.5">
-                                    <button
-                                        type="button"
-                                        @click="moveItem(index, -1)"
-                                        :disabled="index === 0"
-                                        title="{{ trans_or('admin.menus.builder.moveUp', 'Move up') }}"
-                                        aria-label="{{ trans_or('admin.menus.builder.moveUp', 'Move up') }}"
-                                        class="rounded p-1.5 text-slate-500 transition-colors hover:text-indigo-600 disabled:opacity-30 disabled:hover:text-slate-500"
-                                    >
-                                        <i data-lucide="arrow-up" class="h-4 w-4"></i>
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        @click="moveItem(index, 1)"
-                                        :disabled="index === flatItems.length - 1"
-                                        title="{{ trans_or('admin.menus.builder.moveDown', 'Move down') }}"
-                                        aria-label="{{ trans_or('admin.menus.builder.moveDown', 'Move down') }}"
-                                        class="rounded p-1.5 text-slate-500 transition-colors hover:text-indigo-600 disabled:opacity-30 disabled:hover:text-slate-500"
-                                    >
-                                        <i data-lucide="arrow-down" class="h-4 w-4"></i>
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        @click="outdentItem(index)"
-                                        :disabled="!canOutdent(item)"
-                                        title="{{ trans_or('admin.menus.builder.outdent', 'Outdent') }}"
-                                        aria-label="{{ trans_or('admin.menus.builder.outdent', 'Outdent') }}"
-                                        class="rounded p-1.5 text-slate-500 transition-colors hover:text-indigo-600 disabled:opacity-30 disabled:hover:text-slate-500"
-                                    >
-                                        <i data-lucide="chevron-left" class="h-4 w-4"></i>
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        @click="indentItem(index)"
-                                        :disabled="!canIndent(item, index)"
-                                        title="{{ trans_or('admin.menus.builder.indent', 'Indent') }}"
-                                        aria-label="{{ trans_or('admin.menus.builder.indent', 'Indent') }}"
-                                        class="rounded p-1.5 text-slate-500 transition-colors hover:text-indigo-600 disabled:opacity-30 disabled:hover:text-slate-500"
-                                    >
-                                        <i data-lucide="chevron-right" class="h-4 w-4"></i>
-                                    </button>
-
-                                    <span class="mx-1 h-4 w-px bg-slate-200 dark:bg-white/10"></span>
-
                                     <button
                                         type="button"
                                         @click="toggleExpanded(item.id)"

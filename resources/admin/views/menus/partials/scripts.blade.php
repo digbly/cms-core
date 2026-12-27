@@ -333,51 +333,55 @@
                 this.commitFlat(this.flatItems.filter((item) => item.id !== id));
             },
 
-            canIndent(item, index) {
-                const previousDepth = index > 0 ? this.flatItems[index - 1].depth : -1;
+            /**
+             * Move an item, together with all of its descendants, to a new spot.
+             *
+             * `position` is the insertion index among the items outside the moved
+             * branch, `levelShift` is the requested change of depth.
+             */
+            relocateBranch(items, id, position, levelShift) {
+                const start = items.findIndex((item) => item.id === id);
 
-                return item.depth < MAX_DEPTH && item.depth <= previousDepth;
-            },
-
-            canOutdent(item) {
-                return item.depth > 0;
-            },
-
-            indentItem(index) {
-                if (index < 0 || index >= this.flatItems.length) {
-                    return;
+                if (start === -1) {
+                    return items;
                 }
 
-                this.commitFlat(
-                    this.flatItems.map((item, position) =>
-                        position === index ? { ...item, depth: item.depth + 1 } : item
-                    )
-                );
-            },
+                const branch = this.branchOf(items, id);
+                const rest = [...items.slice(0, start), ...items.slice(start + branch.length)];
+                const rootDepth = branch[0].depth;
+                const height = Math.max(...branch.map((item) => item.depth)) - rootDepth;
+                const maxDepthAt = (index) =>
+                    index === 0 ? 0 : Math.min(MAX_DEPTH - height, rest[index - 1].depth + 1);
 
-            outdentItem(index) {
-                if (index < 0 || index >= this.flatItems.length) {
-                    return;
+                let index = Math.max(0, Math.min(rest.length, position));
+
+                // Slide down past spots where the branch would be too deep to fit.
+                while (index < rest.length && rest[index].depth > maxDepthAt(index)) {
+                    index++;
                 }
 
-                this.commitFlat(
-                    this.flatItems.map((item, position) =>
-                        position === index ? { ...item, depth: item.depth - 1 } : item
-                    )
-                );
+                // Never go shallower than the next item, or it would become a child.
+                const minDepth = rest[index]?.depth ?? 0;
+                const depth = Math.max(minDepth, Math.min(maxDepthAt(index), rootDepth + levelShift));
+                const moved = branch.map((item) => ({ ...item, depth: item.depth - rootDepth + depth }));
+
+                return [...rest.slice(0, index), ...moved, ...rest.slice(index)];
             },
 
-            moveItem(index, offset) {
-                const target = index + offset;
+            branchOf(items, id) {
+                const start = items.findIndex((item) => item.id === id);
 
-                if (index < 0 || index >= this.flatItems.length || target < 0 || target >= this.flatItems.length) {
-                    return;
+                if (start === -1) {
+                    return [];
                 }
 
-                const next = [...this.flatItems];
-                const [moved] = next.splice(index, 1);
-                next.splice(target, 0, moved);
-                this.commitFlat(next);
+                let end = start + 1;
+
+                while (end < items.length && items[end].depth > items[start].depth) {
+                    end++;
+                }
+
+                return items.slice(start, end);
             },
 
             setupSortable() {
@@ -391,22 +395,89 @@
                     return;
                 }
 
+                const moveEvents = ['dragover', 'pointermove', 'touchmove'];
+                let drag = null;
+                let startX = 0;
+                let restoreBefore = null;
+
+                const pointerX = (event) => event.touches?.[0]?.clientX ?? event.clientX;
+
+                // Where the dragged item currently sits, ignoring its own descendants.
+                const resolveDrop = () => {
+                    const order = Array.from(list.querySelectorAll(':scope > [data-menu-item]'))
+                        .filter((node) => !node.classList.contains('sortable-fallback'))
+                        .map((node) => node.getAttribute('data-id'))
+                        .filter((id) => !drag.childIds.has(id));
+
+                    return this.relocateBranch(
+                        this.flatItems,
+                        drag.id,
+                        order.indexOf(drag.id),
+                        Math.round((drag.x - startX) / INDENT_STEP)
+                    );
+                };
+
+                const preview = () => {
+                    if (!drag) {
+                        return;
+                    }
+
+                    const target = resolveDrop().find((item) => item.id === drag.id);
+
+                    drag.node.style.marginLeft = target.depth * INDENT_STEP + 'px';
+                };
+
+                const track = (event) => {
+                    const x = pointerX(event);
+
+                    if (drag && x !== undefined) {
+                        drag.x = x;
+                        preview();
+                    }
+                };
+
+                list.addEventListener('pointerdown', (event) => (startX = event.clientX), true);
+
                 sortableInstance = window.Sortable.create(list, {
                     animation: 150,
                     handle: '[data-drag-handle]',
                     draggable: '[data-menu-item]',
                     ghostClass: 'opacity-40',
-                    onEnd: () => {
-                        const order = Array.from(list.querySelectorAll('[data-menu-item]')).map((node) =>
-                            node.getAttribute('data-id')
-                        );
+                    onChoose: (evt) => {
+                        restoreBefore = evt.item.nextSibling;
+                        // Touch devices drag a clone of the node: keep Alpine from booting it.
+                        evt.item.setAttribute('x-ignore', '');
+                    },
+                    onUnchoose: (evt) => evt.item.removeAttribute('x-ignore'),
+                    onStart: (evt) => {
+                        const id = evt.item.getAttribute('data-id');
+                        const childIds = new Set(this.branchOf(this.flatItems, id).slice(1).map((item) => item.id));
+                        const children = Array.from(list.querySelectorAll(':scope > [data-menu-item]'))
+                            .filter((node) => childIds.has(node.getAttribute('data-id')));
 
-                        if (order.length !== this.flatItems.length) {
+                        children.forEach((node) => node.classList.add('hidden'));
+                        drag = { id, childIds, children, node: evt.item, margin: evt.item.style.marginLeft, x: startX };
+                        moveEvents.forEach((name) => document.addEventListener(name, track));
+                    },
+                    // Sortable moves the node after this callback returns.
+                    onChange: () => window.requestAnimationFrame(preview),
+                    onEnd: (evt) => {
+                        moveEvents.forEach((name) => document.removeEventListener(name, track));
+
+                        if (!drag) {
                             return;
                         }
 
-                        const byId = new Map(this.flatItems.map((item) => [item.id, item]));
-                        this.flatItems = order.map((id) => byId.get(id)).filter(Boolean);
+                        const next = resolveDrop();
+
+                        drag.node.style.marginLeft = drag.margin;
+                        drag.children.forEach((node) => node.classList.remove('hidden'));
+                        evt.item.removeAttribute('x-ignore');
+                        // Hand the DOM back untouched so that x-for alone reorders it.
+                        list.insertBefore(evt.item, restoreBefore);
+                        drag = null;
+
+                        this.commitFlat(next);
                     },
                 });
             },
