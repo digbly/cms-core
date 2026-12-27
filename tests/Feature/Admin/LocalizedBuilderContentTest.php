@@ -12,6 +12,7 @@ use Digbly\Core\Facades\Widget;
 use Digbly\Core\Models\Language;
 use Digbly\Core\Models\Pages\Page;
 use Digbly\Core\Models\ThemeSidebar;
+use Digbly\Core\Support\Entities\PageBlock as PageBlockDefinition;
 use Digbly\Core\Support\PageBlockRenderer;
 use Digbly\Core\Tests\FeatureTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -123,6 +124,50 @@ class LocalizedBuilderContentTest extends FeatureTestCase
             ->assertOk()
             ->assertViewHas('contentLocales', ['en', 'vi'])
             ->assertViewHas('defaultLocale', 'en');
+    }
+
+    public function test_widget_data_and_block_views_receive_the_translated_text(): void
+    {
+        $item = ThemeSidebar::create(['sidebar' => 'sidebar', 'widget' => 'recent-posts', 'data' => ['title' => 'News', 'limit' => 3]]);
+        $item->translateOrNew('vi')->fields = ['title' => 'Tin tức', 'limit' => 9];
+        $item->save();
+
+        $block = $this->page->blocks()->create(['block' => 'hero', 'container' => 'content', 'data' => ['title' => 'Welcome']]);
+        $block->translateOrNew('vi')->fields = ['title' => 'Xin chào'];
+        $block->save();
+
+        app()->setLocale('vi');
+
+        $this->assertSame(['title' => 'Tin tức', 'limit' => 3], Widget::get('recent-posts')->resolve($item->fresh())['data']);
+
+        $directory = sys_get_temp_dir().'/localized-block-'.uniqid();
+        mkdir($directory);
+        file_put_contents($directory.'/hero.blade.php', '{{ $block->data[\'title\'] }}');
+        view()->addNamespace('fixture', $directory);
+
+        $definition = new PageBlockDefinition('hero', ['view' => 'fixture::hero']);
+        $stored = $block->fresh();
+
+        $this->assertSame('Xin chào', $definition->view($stored)->render());
+        $this->assertSame('Welcome', $stored->data['title']);
+
+        unlink($directory.'/hero.blade.php');
+        rmdir($directory);
+    }
+
+    public function test_translations_follow_a_change_of_the_default_language(): void
+    {
+        $this->saveBlocks([
+            'block' => 'hero',
+            'data' => ['title' => 'Welcome'],
+            'translations' => ['vi' => ['fields' => ['title' => 'Xin chào']]],
+        ]);
+        app(Setting::class)->set('language', 'vi');
+
+        $block = app(CustomizeCatalog::class)->pageBlocksPayload($this->page->id)['content'][0];
+
+        $this->assertSame('Xin chào', $block['data']['title']);
+        $this->assertSame('Welcome', $block['translations']['en']['fields']['title']);
     }
 
     private function admin(): User

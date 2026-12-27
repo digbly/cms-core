@@ -13,6 +13,7 @@
             'sidebarWidgets' => $sidebarWidgets,
             'locale' => $locale ?? app()->getLocale(),
             'defaultLocale' => $default_locale ?? app()->getLocale(),
+            'contentLocales' => $content_locales ?? [],
             'canUpdate' => $canUpdate,
             'updateUrls' => collect($sidebars)
                 ->mapWithKeys(fn (array $sidebar): array => [
@@ -75,7 +76,13 @@
                 sidebars: config.sidebars ?? [],
                 locale: config.locale ?? 'en',
                 defaultLocale: config.defaultLocale ?? 'en',
-                contentLocale: config.defaultLocale ?? 'en',
+                contentLocale: (config.contentLocales ?? []).includes(sessionStorage.getItem('widgets.contentLocale'))
+                    ? sessionStorage.getItem('widgets.contentLocale')
+                    : config.defaultLocale ?? 'en',
+
+                init() {
+                    this.$watch('contentLocale', (value) => sessionStorage.setItem('widgets.contentLocale', value));
+                },
                 canUpdate: !!config.canUpdate,
                 updateUrls: config.updateUrls ?? {},
                 messages: config.messages ?? {},

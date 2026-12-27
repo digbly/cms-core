@@ -200,7 +200,7 @@ class CustomizeCatalog
                     'id' => $block->id,
                     'block' => $block->block,
                     ...$block->editableContent(
-                        PageBlock::get($block->block)?->translatable ?? ['title', 'description']
+                        PageBlock::get($block->block)?->translatable ?? PageBlockModel::DEFAULT_TRANSLATABLE
                     ),
                 ];
             });

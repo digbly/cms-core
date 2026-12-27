@@ -39,7 +39,7 @@ class Widget
      *
      * @var list<string>
      */
-    public array $translatable = ['title', 'description'];
+    public array $translatable = ThemeSidebar::DEFAULT_TRANSLATABLE;
 
     /**
      * Optional resolver that turns the stored settings into frontend data.

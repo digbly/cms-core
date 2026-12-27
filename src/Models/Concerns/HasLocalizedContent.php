@@ -15,6 +15,11 @@ use Illuminate\Support\Arr;
 trait HasLocalizedContent
 {
     /**
+     * Translatable keys of `data` when a definition declares none.
+     */
+    public const DEFAULT_TRANSLATABLE = ['title', 'description'];
+
+    /**
      * The item data with the translated values of a locale applied. Blank
      * translations fall back to the default language.
      *

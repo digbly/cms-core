@@ -27,7 +27,7 @@ class SidebarWidgetResource extends JsonResource
     public function toArray(Request $request): array
     {
         $widget = app(WidgetContract::class)->get((string) $this->resource->widget);
-        $content = $this->resource->editableContent($widget?->translatable ?? ['title', 'description']);
+        $content = $this->resource->editableContent($widget?->translatable ?? ThemeSidebar::DEFAULT_TRANSLATABLE);
 
         return [
             'id' => $this->resource->id,

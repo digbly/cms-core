@@ -25,7 +25,7 @@ class PageBlock
      *
      * @var list<string>
      */
-    public array $translatable = ['title', 'description'];
+    public array $translatable = PageBlockModel::DEFAULT_TRANSLATABLE;
 
     /**
      * Optional resolver that turns the stored settings into frontend data.

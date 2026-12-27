@@ -8,6 +8,7 @@ use Digbly\Core\Contracts\ThemeSetting as ThemeSettingContract;
 use Digbly\Core\Facades\PageBlock;
 use Digbly\Core\Facades\Sidebar;
 use Digbly\Core\Models\Pages\Page;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -54,7 +55,7 @@ class UpdateCustomize
                 ]);
             }
 
-            $this->syncBlocks((string) $homePageId, $blocks, $locale);
+            DB::transaction(fn () => $this->syncBlocks((string) $homePageId, $blocks, $locale));
         }
 
         if ($widgets !== null) {
