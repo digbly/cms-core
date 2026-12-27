@@ -31,7 +31,7 @@ class CategoryController extends Controller
     {
         $filters = $request->validated();
 
-        $categories = Category::query()
+        $query = Category::query()
             ->with('translations')
             ->withCount('posts')
             ->when(
@@ -41,7 +41,9 @@ class CategoryController extends Controller
                     fn (Builder $query) => $query->where('name', 'like', "%{$search}%")
                 )
             )
-            ->orderBy($filters['sort'] ?? 'created_at', $filters['direction'] ?? 'desc')
+            ->orderBy($filters['sort'] ?? 'created_at', $filters['direction'] ?? 'desc');
+
+        $categories = apply_filters('category.query', $query, $filters)
             ->paginate((int) ($filters['per_page'] ?? 20))
             ->withQueryString();
 
@@ -79,7 +81,7 @@ class CategoryController extends Controller
 
     public function store(StoreCategoryRequest $request): RedirectResponse
     {
-        $data = $request->validated();
+        $data = apply_filters('category.data', $request->validated(), null);
 
         DB::transaction(function () use ($data): void {
             $category = Category::create([
@@ -88,6 +90,8 @@ class CategoryController extends Controller
             ]);
 
             $this->syncTranslations($category, $data['translations']);
+
+            do_action('category.created', $category, $data);
         });
 
         return redirect()
@@ -97,7 +101,7 @@ class CategoryController extends Controller
 
     public function update(UpdateCategoryRequest $request, Category $category): RedirectResponse
     {
-        $data = $request->validated();
+        $data = apply_filters('category.data', $request->validated(), $category);
 
         DB::transaction(function () use ($request, $category, $data): void {
             $category->update([
@@ -108,6 +112,8 @@ class CategoryController extends Controller
             if (isset($data['translations'])) {
                 $this->syncTranslations($category, $data['translations']);
             }
+
+            do_action('category.updated', $category, $data);
         });
 
         return redirect()
@@ -117,7 +123,11 @@ class CategoryController extends Controller
 
     public function destroy(Category $category): RedirectResponse
     {
-        $category->delete();
+        DB::transaction(function () use ($category): void {
+            $category->delete();
+
+            do_action('category.deleted', $category);
+        });
 
         return back()->with('success', __('blog.categories.notices.deleted'));
     }

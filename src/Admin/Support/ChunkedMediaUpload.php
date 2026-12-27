@@ -105,6 +105,8 @@ class ChunkedMediaUpload
         File::delete([...$parts, $path]);
         File::put($this->directory().'/completed', (string) $item->getKey());
 
+        do_action('media.uploaded', $item);
+
         return $item;
     }
 

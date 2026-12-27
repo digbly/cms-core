@@ -25,6 +25,8 @@ class UpdateMenu
         DB::transaction(function () use ($menu, $name, $items, $locale, $locations): void {
             $menu->update(['name' => $name]);
 
+            $items = apply_filters('menu.items', $items, $menu);
+
             $keptIds = app(SyncMenuItems::class)->handle($menu, $items, $locale);
 
             $menu->items()
@@ -37,6 +39,8 @@ class UpdateMenu
             if ($locations !== null) {
                 app(SyncMenuLocations::class)->handle($menu, $locations);
             }
+
+            do_action('menu.updated', $menu, $items);
         });
     }
 }

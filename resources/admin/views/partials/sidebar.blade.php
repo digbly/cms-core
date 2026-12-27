@@ -27,6 +27,8 @@
 @endphp
 
 <nav class="flex-1 overflow-y-auto px-3 py-4" aria-label="{{ __('admin.nav.menuLabel') }}">
+    @action('admin.sidebar.before')
+
     <ul class="space-y-1">
         @foreach ($menu as $item)
             @php
@@ -97,4 +99,6 @@
             </li>
         @endforeach
     </ul>
+
+    @action('admin.sidebar.after')
 </nav>

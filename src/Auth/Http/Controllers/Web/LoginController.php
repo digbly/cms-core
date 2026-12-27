@@ -42,14 +42,22 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
+        do_action('auth.login', Auth::guard('web')->user());
+
         return redirect()->intended($this->safeRedirect($request->input('redirect')) ?? admin_url());
     }
 
     public function logout(Request $request): RedirectResponse
     {
+        $user = Auth::guard('web')->user();
+
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        if ($user !== null) {
+            do_action('auth.logout', $user);
+        }
 
         return redirect('/');
     }

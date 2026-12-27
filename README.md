@@ -40,6 +40,73 @@ A published file replaces the package file completely.
 - The user model is read from `auth.providers.users.model`.
 - Controllers in the application and in modules may extend `Digbly\Core\Http\Controllers\Controller`.
 
+## Hooks
+
+Modules customise the core with WordPress-like actions and filters, through the helpers
+(`add_action`, `do_action`, `add_filter`, `apply_filters`, `remove_*`, `has_*`), the
+`Digbly\Core\Facades\Hook` facade or the `@action` Blade directive. Register them in a service
+provider's `boot()` method.
+
+```php
+add_filter('page.rules', fn (array $rules, ?Page $page) => $rules + ['subtitle' => ['nullable', 'string']]);
+
+add_action('page.updated', function (Page $page, array $data): void {
+    // Store $data['subtitle'].
+});
+
+add_action('admin.pages.form', function (?array $page): void {
+    echo view('mymodule::subtitle-field', ['page' => $page]);
+});
+```
+
+Lower priorities run first (default `10`). Callbacks receive every argument, and a filter callback must
+return the value. Exceptions are not caught. What a callback echoes in a view hook is printed as is, so
+escape user data yourself.
+
+### Data hooks
+
+| Hook | Type | Arguments |
+|------|------|-----------|
+| `page.rules`, `post.rules`, `category.rules`, `user.rules` | filter | `$rules`, model or `null` |
+| `page.data`, `post.data`, `category.data`, `user.data` | filter | `$data`, model or `null` |
+| `page.query`, `post.query`, `category.query`, `comment.query`, `user.query`, `media.query` | filter | `$query`, `$filters` |
+| `page.created`, `page.updated`, `post.created`, `post.updated`, `category.created`, `category.updated`, `user.created`, `user.updated` | action | model, `$data` |
+| `page.deleted`, `post.deleted`, `category.deleted`, `comment.updated`, `comment.deleted`, `user.deleted`, `user.restored` | action | model |
+| `media.uploaded`, `media.updated`, `media.deleted` | action | `MediaItem` |
+| `menu.created`, `menu.deleted` | action | `Menu` |
+| `menu.updated` | action | `Menu`, `$items` |
+| `menu.items` | filter | `$items`, `Menu` |
+| `menu.boxes` | filter | `$boxes` |
+| `menu.box_items` | filter | `$results`, `$box`, `$search` |
+| `settings.rules`, `settings.data` | filter | `$rules` or `$data` |
+| `settings.saved` | action | `$data` |
+| `auth.register.rules`, `auth.profile.rules` | filter | `$rules`, request |
+| `auth.register.data` | filter | `$data` |
+| `auth.profile.data` | filter | `$data`, `User` |
+| `auth.registered`, `auth.profile.updated` | action | `User`, `$data` |
+| `auth.login`, `auth.logout` | action | `User` |
+
+A rule added through a `*.rules` filter is required for its field to reach `$data`.
+
+Actions for pages, posts, categories, comments, users, menus and `auth.registered` run inside the
+database transaction, so an exception rolls the change back. `media.*`, `settings.saved`, `auth.login`,
+`auth.logout` and `auth.profile.updated` run after the change is stored.
+
+### View hooks
+
+| Hook | Arguments |
+|------|-----------|
+| `admin.head`, `admin.footer`, `admin.content.before`, `admin.content.after` | |
+| `admin.sidebar.before`, `admin.sidebar.after` (rendered twice: desktop and mobile) | |
+| `admin.pages.form`, `admin.pages.form.sidebar` | page array or `null` |
+| `admin.posts.form`, `admin.posts.form.sidebar` | post array or `null` |
+| `admin.categories.form`, `admin.users.form` | record array or `null` |
+| `admin.settings.general.form`, `admin.settings.social.form` | `$settings` |
+| `auth.head`, `auth.footer`, `auth.login.form`, `auth.register.form` | |
+| `auth.profile.form` | `$profile` |
+
+The `admin.menu` filter receives the sidebar tree before the permission check.
+
 ## Standalone server
 
 The admin, auth and blog features run without a host application, on Orchestra Testbench with an SQLite

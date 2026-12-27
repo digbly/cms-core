@@ -52,7 +52,7 @@ class UpdateCategoryRequest extends FormRequest
             $parent->where('id', '!=', $ignoreId);
         }
 
-        return [
+        return apply_filters('category.rules', [
             'parent_id' => ['nullable', 'uuid', $parent, $this->parentDoesNotCreateCycle($ignoreId)],
             'is_home' => ['sometimes', 'boolean'],
             'translations' => ['sometimes', 'array', 'min:1'],
@@ -60,7 +60,7 @@ class UpdateCategoryRequest extends FormRequest
             'translations.*.name' => ['required', 'string', 'max:255'],
             'translations.*.slug' => ['required', 'string', 'max:190', 'distinct', $this->uniqueSlugRule(CategoryTranslation::class, 'post_category_id', $ignoreId)],
             'translations.*.description' => ['nullable', 'string'],
-        ];
+        ], $category);
     }
 
     /**

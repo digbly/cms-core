@@ -51,11 +51,11 @@ class AdminDashboardTest extends FeatureTestCase
                 $menu = collect(value($adminMenu));
 
                 $this->assertSame(
-                    ['dashboard', 'media', 'blog', 'pages', 'appearance', 'users', 'settings'],
+                    ['dashboard', 'media', 'pages', 'blog', 'appearance', 'users', 'settings'],
                     $menu->pluck('key')->all()
                 );
                 $this->assertSame(
-                    ['customize', 'widgets', 'menus'],
+                    ['widgets', 'menus', 'customize'],
                     collect($menu->firstWhere('key', 'appearance')['children'])->pluck('key')->all()
                 );
 

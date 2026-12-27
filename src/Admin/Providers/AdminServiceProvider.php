@@ -13,7 +13,6 @@ use Digbly\Core\Admin\Enums\WidgetPermission;
 use Digbly\Core\Auth\Enums\SocialProvider;
 use Digbly\Core\Facades\AdminTranslation;
 use Digbly\Core\Facades\Menu;
-use Digbly\Core\Facades\NavMenu;
 use Digbly\Core\Facades\Setting;
 use Digbly\Core\Facades\Sitemap;
 use Digbly\Core\Models\Pages\PageTranslation;

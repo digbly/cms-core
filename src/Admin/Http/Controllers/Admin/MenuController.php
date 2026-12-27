@@ -15,6 +15,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class MenuController extends Controller
 {
@@ -59,9 +60,15 @@ class MenuController extends Controller
 
     public function store(MenuRequest $request): RedirectResponse
     {
-        $menu = Menu::create([
-            'name' => $request->validated('name'),
-        ]);
+        $menu = DB::transaction(function () use ($request): Menu {
+            $menu = Menu::create([
+                'name' => $request->validated('name'),
+            ]);
+
+            do_action('menu.created', $menu);
+
+            return $menu;
+        });
 
         return redirect()
             ->route('admin.menus.index', ['menu' => $menu->getKey()])
@@ -83,7 +90,11 @@ class MenuController extends Controller
 
     public function destroy(Menu $menu): RedirectResponse
     {
-        $menu->delete();
+        DB::transaction(function () use ($menu): void {
+            $menu->delete();
+
+            do_action('menu.deleted', $menu);
+        });
 
         return back()->with('success', __('admin.menus.notices.deleted'));
     }

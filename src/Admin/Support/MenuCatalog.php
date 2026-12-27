@@ -19,13 +19,15 @@ class MenuCatalog
      */
     public function boxes(): array
     {
-        return MenuBox::all()
+        $boxes = MenuBox::all()
             ->map(fn (array $box, string $key) => [
                 'key' => $key,
                 'label' => $box['options']()['label'] ?? ucfirst($key),
             ])
             ->values()
             ->all();
+
+        return apply_filters('menu.boxes', $boxes);
     }
 
     /**
@@ -75,11 +77,13 @@ class MenuCatalog
             $query->where($field, 'like', "%{$search}%");
         }
 
-        return $query->limit(20)->get()->map(fn ($item) => [
+        $results = $query->limit(20)->get()->map(fn ($item) => [
             'id' => (string) $item->getKey(),
             'text' => (string) $item->{$field},
             'menuable_class' => get_class($item),
             'menuable_class_name' => class_basename($item),
         ])->all();
+
+        return apply_filters('menu.box_items', $results, $box, $search);
     }
 }

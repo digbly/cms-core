@@ -9,6 +9,7 @@ use Digbly\Core\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
@@ -35,12 +36,16 @@ class ProfileController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        $user->fill($request->safe()->only('name'));
+        $data = apply_filters('auth.profile.data', $request->safe()->all(), $user);
+
+        $user->fill(Arr::only($data, 'name'));
         $user->save();
 
         if ($request->hasFile('avatar')) {
             $user->addMediaFromRequest('avatar')->toMediaCollection('avatar');
         }
+
+        do_action('auth.profile.updated', $user, $data);
 
         return back()->with('success', __('admin_auth.profile.notices.profileUpdated'));
     }

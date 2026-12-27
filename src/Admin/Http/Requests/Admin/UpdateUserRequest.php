@@ -38,7 +38,7 @@ class UpdateUserRequest extends FormRequest
         /** @var User|null $user */
         $user = $this->route('user');
 
-        return [
+        return apply_filters('user.rules', [
             'name' => ['required', 'string', 'max:255'],
             'email' => [
                 'required',
@@ -54,6 +54,6 @@ class UpdateUserRequest extends FormRequest
                     ->where(fn ($query) => $query->where('guard_name', config('auth.defaults.guard'))),
             ],
             'is_super_admin' => ['nullable', 'boolean'],
-        ];
+        ], $user);
     }
 }

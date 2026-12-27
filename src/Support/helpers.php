@@ -1,5 +1,6 @@
 <?php
 
+use Digbly\Core\Contracts\Hook as HookContract;
 use Digbly\Core\Contracts\Setting as SettingContract;
 use Digbly\Core\Contracts\ThemeSetting as ThemeSettingContract;
 
@@ -94,5 +95,61 @@ if (! function_exists('home_url')) {
         }
 
         return $uri ? $url.'/'.trim($uri, '/') : $url;
+    }
+}
+
+if (! function_exists('add_action')) {
+    function add_action(string $hook, callable $callback, int $priority = 10): void
+    {
+        app(HookContract::class)->addAction($hook, $callback, $priority);
+    }
+}
+
+if (! function_exists('do_action')) {
+    function do_action(string $hook, mixed ...$args): void
+    {
+        app(HookContract::class)->doAction($hook, ...$args);
+    }
+}
+
+if (! function_exists('remove_action')) {
+    function remove_action(string $hook, callable $callback, int $priority = 10): bool
+    {
+        return app(HookContract::class)->removeAction($hook, $callback, $priority);
+    }
+}
+
+if (! function_exists('has_action')) {
+    function has_action(string $hook, ?callable $callback = null): bool|int
+    {
+        return app(HookContract::class)->hasAction($hook, $callback);
+    }
+}
+
+if (! function_exists('add_filter')) {
+    function add_filter(string $hook, callable $callback, int $priority = 10): void
+    {
+        app(HookContract::class)->addFilter($hook, $callback, $priority);
+    }
+}
+
+if (! function_exists('apply_filters')) {
+    function apply_filters(string $hook, mixed $value, mixed ...$args): mixed
+    {
+        return app(HookContract::class)->applyFilters($hook, $value, ...$args);
+    }
+}
+
+if (! function_exists('remove_filter')) {
+    function remove_filter(string $hook, callable $callback, int $priority = 10): bool
+    {
+        return app(HookContract::class)->removeFilter($hook, $callback, $priority);
+    }
+}
+
+if (! function_exists('has_filter')) {
+    function has_filter(string $hook, ?callable $callback = null): bool|int
+    {
+        return app(HookContract::class)->hasFilter($hook, $callback);
     }
 }

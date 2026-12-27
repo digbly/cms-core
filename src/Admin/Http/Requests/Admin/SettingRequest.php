@@ -82,6 +82,6 @@ class SettingRequest extends FormRequest
             $rules[$key] = array_merge(['sometimes'], $fieldRules);
         }
 
-        return $rules;
+        return apply_filters('settings.rules', $rules);
     }
 }

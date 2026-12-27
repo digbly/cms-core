@@ -51,7 +51,7 @@ class StorePostRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        return apply_filters('post.rules', [
             'status' => ['required', Rule::enum(PostStatus::class)],
             'user_id' => ['nullable', 'uuid', 'exists:users,id'],
             'thumb_id' => ['nullable', 'uuid', 'exists:media_items,id'],
@@ -63,6 +63,6 @@ class StorePostRequest extends FormRequest
             'translations.*.slug' => ['required', 'string', 'max:190', 'distinct', $this->uniqueSlugRule(PostTranslation::class, 'post_id')],
             'translations.*.description' => ['nullable', 'string'],
             'translations.*.content' => ['nullable', 'string'],
-        ];
+        ], null);
     }
 }

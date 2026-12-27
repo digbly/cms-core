@@ -8,6 +8,7 @@ use Digbly\Core\Http\Controllers\Controller;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -22,11 +23,16 @@ class RegisterController extends Controller
 
     public function store(RegisterRequest $request): RedirectResponse
     {
+        $data = apply_filters('auth.register.data', $request->safe()->all());
+
         /** @var User $user */
-        $user = DB::transaction(function () use ($request): User {
+        $user = DB::transaction(function () use ($data): User {
             $user = new User;
-            $user->fill($request->safe()->all());
+            // Public sign-up must never grant super admin, whatever the rules add.
+            $user->fill(Arr::except($data, 'is_super_admin'));
             $user->save();
+
+            do_action('auth.registered', $user, $data);
 
             return $user;
         });

@@ -35,7 +35,7 @@ class MediaController extends Controller
             'direction' => 'desc',
         ];
 
-        $items = MediaItem::query()
+        $query = MediaItem::query()
             ->with('media')
             ->when($filters['search'], function (Builder $query, string $search): void {
                 $query->where(function (Builder $query) use ($search): void {
@@ -61,7 +61,9 @@ class MediaController extends Controller
                     ->whereYear('created_at', substr($month, 0, 4))
                     ->whereMonth('created_at', substr($month, 5, 2))
             )
-            ->orderBy($filters['sort'], $filters['direction'])
+            ->orderBy($filters['sort'], $filters['direction']);
+
+        $items = apply_filters('media.query', $query, $filters)
             ->paginate((int) $request->validated('per_page', 24))
             ->withQueryString()
             ->through(fn (MediaItem $item): array => MediaResource::make($item)->resolve());
@@ -95,7 +97,7 @@ class MediaController extends Controller
     {
         $filters = $request->validated();
 
-        $items = MediaItem::query()
+        $query = MediaItem::query()
             ->with('media')
             ->when(
                 $filters['search'] ?? null,
@@ -116,7 +118,9 @@ class MediaController extends Controller
                         : $query->where('mime_type', 'not like', 'image/%')
                 )
             )
-            ->orderBy($filters['sort'] ?? 'created_at', $filters['direction'] ?? 'desc')
+            ->orderBy($filters['sort'] ?? 'created_at', $filters['direction'] ?? 'desc');
+
+        $items = apply_filters('media.query', $query, $filters)
             ->paginate((int) ($filters['per_page'] ?? 24));
 
         return MediaResource::collection($items);
@@ -139,6 +143,8 @@ class MediaController extends Controller
             $item->save();
 
             MediaItem::storeDimensions($item->addMedia($file)->toMediaCollection('default'));
+
+            do_action('media.uploaded', $item);
         }
 
         return back()->with('success', __('admin.media.notices.uploaded'));
@@ -176,6 +182,8 @@ class MediaController extends Controller
     {
         $media->update($request->validated());
 
+        do_action('media.updated', $media);
+
         return back()->with('success', __('admin.media.notices.updated'));
     }
 
@@ -183,13 +191,19 @@ class MediaController extends Controller
     {
         $media->delete();
 
+        do_action('media.deleted', $media);
+
         return back()->with('success', __('admin.media.notices.deleted'));
     }
 
     public function bulkDestroy(BulkDestroyMediaRequest $request): RedirectResponse
     {
         // Delete one by one so the media library removes the files.
-        MediaItem::query()->findMany($request->validated('ids'))->each->delete();
+        MediaItem::query()->findMany($request->validated('ids'))->each(function (MediaItem $item): void {
+            $item->delete();
+
+            do_action('media.deleted', $item);
+        });
 
         return back()->with('success', __('admin.media.notices.deleted'));
     }

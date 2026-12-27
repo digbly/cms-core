@@ -55,7 +55,7 @@ class UpdatePostRequest extends FormRequest
         $post = $this->route('post');
         $ignoreId = $post instanceof Post ? $post->getKey() : null;
 
-        return [
+        return apply_filters('post.rules', [
             'status' => ['sometimes', Rule::enum(PostStatus::class)],
             'user_id' => ['nullable', 'uuid', 'exists:users,id'],
             'thumb_id' => ['nullable', 'uuid', 'exists:media_items,id'],
@@ -68,6 +68,6 @@ class UpdatePostRequest extends FormRequest
             'translations.*.slug' => ['required', 'string', 'max:190', 'distinct', $this->uniqueSlugRule(PostTranslation::class, 'post_id', $ignoreId)],
             'translations.*.description' => ['nullable', 'string'],
             'translations.*.content' => ['nullable', 'string'],
-        ];
+        ], $post);
     }
 }

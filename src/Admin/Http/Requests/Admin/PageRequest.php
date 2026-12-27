@@ -36,7 +36,7 @@ class PageRequest extends FormRequest
         /** @var Page|null $page */
         $page = $this->route('page');
 
-        return [
+        return apply_filters('page.rules', [
             'title' => ['required', 'string', 'max:255'],
             'slug' => [
                 'required',
@@ -50,6 +50,6 @@ class PageRequest extends FormRequest
             'status' => ['nullable', Rule::enum(PageStatus::class)],
             'template' => ['nullable', 'string', 'max:100'],
             'locale' => ['nullable', 'string', 'max:10'],
-        ];
+        ], $page);
     }
 }

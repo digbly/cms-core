@@ -34,7 +34,7 @@ class PostController extends Controller
     {
         $filters = $request->validated();
 
-        $posts = Post::query()
+        $query = Post::query()
             ->with($this->resourceRelations())
             ->when(
                 $filters['search'] ?? null,
@@ -54,7 +54,9 @@ class PostController extends Controller
                     fn (Builder $query) => $query->where('post_categories.id', $category)
                 )
             )
-            ->orderBy($filters['sort'] ?? 'created_at', $filters['direction'] ?? 'desc')
+            ->orderBy($filters['sort'] ?? 'created_at', $filters['direction'] ?? 'desc');
+
+        $posts = apply_filters('post.query', $query, $filters)
             ->paginate((int) ($filters['per_page'] ?? 10))
             ->withQueryString();
 
@@ -93,7 +95,7 @@ class PostController extends Controller
 
     public function store(StorePostRequest $request): RedirectResponse
     {
-        $data = $request->validated();
+        $data = apply_filters('post.data', $request->validated(), null);
 
         DB::transaction(function () use ($request, $data): void {
             $post = Post::create([
@@ -107,6 +109,8 @@ class PostController extends Controller
 
             $this->syncTranslations($post, $data['translations']);
             $post->categories()->sync($data['categories'] ?? []);
+
+            do_action('post.created', $post, $data);
         });
 
         return redirect()
@@ -116,7 +120,7 @@ class PostController extends Controller
 
     public function update(UpdatePostRequest $request, Post $post): RedirectResponse
     {
-        $data = $request->validated();
+        $data = apply_filters('post.data', $request->validated(), $post);
 
         DB::transaction(function () use ($request, $post, $data): void {
             $post->update([
@@ -137,6 +141,8 @@ class PostController extends Controller
             if ($request->has('categories') || $request->boolean('categories_present')) {
                 $post->categories()->sync($data['categories'] ?? []);
             }
+
+            do_action('post.updated', $post, $data);
         });
 
         return redirect()
@@ -146,7 +152,11 @@ class PostController extends Controller
 
     public function destroy(Post $post): RedirectResponse
     {
-        $post->delete();
+        DB::transaction(function () use ($post): void {
+            $post->delete();
+
+            do_action('post.deleted', $post);
+        });
 
         return back()->with('success', __('blog.posts.notices.deleted'));
     }

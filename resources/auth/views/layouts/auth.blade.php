@@ -26,6 +26,7 @@
         @include('core::favicon')
 
         @include('core::assets')
+        @action('auth.head')
     </head>
     <body class="font-sans antialiased">
         <div class="relative flex min-h-screen flex-col justify-center bg-slate-50 px-4 py-12 text-slate-800 dark:bg-slate-950 dark:text-slate-100">
@@ -61,5 +62,6 @@
                 <x-ui.powered-by class="mt-6" />
             </div>
         </div>
+        @action('auth.footer')
     </body>
 </html>

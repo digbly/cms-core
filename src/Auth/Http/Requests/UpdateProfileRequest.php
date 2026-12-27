@@ -34,9 +34,9 @@ class UpdateProfileRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        return apply_filters('auth.profile.rules', [
             'name' => ['required', 'string', 'max:255'],
             'avatar' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:2048'],
-        ];
+        ], $this);
     }
 }

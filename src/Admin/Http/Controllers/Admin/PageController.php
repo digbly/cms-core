@@ -15,6 +15,7 @@ use Digbly\Core\Support\HtmlSanitizer;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 
 class PageController extends Controller
 {
@@ -24,7 +25,7 @@ class PageController extends Controller
     {
         $filters = $request->validated();
 
-        $pages = Page::query()
+        $query = Page::query()
             ->withTranslation()
             ->when(
                 $filters['search'] ?? null,
@@ -35,7 +36,9 @@ class PageController extends Controller
                 )
             )
             ->when($filters['status'] ?? null, fn (Builder $query, string $status) => $query->where('status', $status))
-            ->orderByDesc('created_at')
+            ->orderByDesc('created_at');
+
+        $pages = apply_filters('page.query', $query, $filters)
             ->paginate((int) ($filters['per_page'] ?? 15))
             ->withQueryString()
             ->through(fn (Page $page): array => PageResource::make($page)->resolve());
@@ -75,40 +78,51 @@ class PageController extends Controller
 
     public function store(PageRequest $request): RedirectResponse
     {
-        $data = $request->validated();
-        $data = $this->sanitizeContent($data);
+        // Sanitize after the filter so hooked data cannot bypass the allowlist.
+        $data = $this->sanitizeContent(apply_filters('page.data', $request->validated(), null));
 
-        $page = Page::create([
-            'status' => $data['status'] ?? PageStatus::Published->value,
-            'template' => $data['template'] ?? null,
-        ]);
+        DB::transaction(function () use ($data): void {
+            $page = Page::create([
+                'status' => $data['status'] ?? PageStatus::Published->value,
+                'template' => $data['template'] ?? null,
+            ]);
 
-        $page->fillTranslation($data['locale'] ?? app()->getLocale(), $data);
+            $page->fillTranslation($data['locale'] ?? app()->getLocale(), $data);
+
+            do_action('page.created', $page, $data);
+        });
 
         return back()->with('success', __('admin.pages.notices.created'));
     }
 
     public function update(PageRequest $request, Page $page): RedirectResponse
     {
-        $data = $request->validated();
-        $data = $this->sanitizeContent($data);
+        $data = $this->sanitizeContent(apply_filters('page.data', $request->validated(), $page));
 
-        $page->status = $data['status'] ?? $page->status?->value ?? PageStatus::Published->value;
+        DB::transaction(function () use ($page, $data): void {
+            $page->status = $data['status'] ?? $page->status?->value ?? PageStatus::Published->value;
 
-        if (array_key_exists('template', $data)) {
-            $page->template = $data['template'];
-        }
+            if (array_key_exists('template', $data)) {
+                $page->template = $data['template'];
+            }
 
-        $page->save();
+            $page->save();
 
-        $page->fillTranslation($data['locale'] ?? app()->getLocale(), $data);
+            $page->fillTranslation($data['locale'] ?? app()->getLocale(), $data);
+
+            do_action('page.updated', $page, $data);
+        });
 
         return back()->with('success', __('admin.pages.notices.updated'));
     }
 
     public function destroy(Page $page): RedirectResponse
     {
-        $page->delete();
+        DB::transaction(function () use ($page): void {
+            $page->delete();
+
+            do_action('page.deleted', $page);
+        });
 
         return back()->with('success', __('admin.pages.notices.deleted'));
     }

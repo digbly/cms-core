@@ -36,7 +36,7 @@ class StoreUserRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        return apply_filters('user.rules', [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email:rfc', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
@@ -47,6 +47,6 @@ class StoreUserRequest extends FormRequest
                     ->where(fn ($query) => $query->where('guard_name', config('auth.defaults.guard'))),
             ],
             'is_super_admin' => ['nullable', 'boolean'],
-        ];
+        ], null);
     }
 }

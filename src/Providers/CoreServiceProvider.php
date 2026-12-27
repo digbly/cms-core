@@ -18,6 +18,7 @@ use Digbly\Core\Blog\Providers\BlogServiceProvider;
 use Digbly\Core\Console\Commands\CreateUserCommand;
 use Digbly\Core\Console\Commands\PermissionGenerateCommand;
 use Digbly\Core\Contracts\AdminTranslation as AdminTranslationContract;
+use Digbly\Core\Contracts\Hook as HookContract;
 use Digbly\Core\Contracts\Menu as MenuContract;
 use Digbly\Core\Contracts\MenuBox as MenuBoxContract;
 use Digbly\Core\Contracts\NavMenu as NavMenuContract;
@@ -32,6 +33,7 @@ use Digbly\Core\Facades\AdminTranslation;
 use Digbly\Core\Http\Middleware\ShareAdminViewData;
 use Digbly\Core\Support\AdminTranslationRepository;
 use Digbly\Core\Support\Customizes\CustomizeRegistry;
+use Digbly\Core\Support\HookRepository;
 use Digbly\Core\Support\MenuBoxRepository;
 use Digbly\Core\Support\MenuRepository;
 use Digbly\Core\Support\NavMenuRepository;
@@ -48,6 +50,7 @@ use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\View\Compilers\BladeCompiler;
 
 class CoreServiceProvider extends ServiceProvider
 {
@@ -81,6 +84,7 @@ class CoreServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__.'/../../database/migrations');
         $this->registerPermissions();
         $this->registerSharedUi();
+        $this->registerBladeDirectives();
         $this->registerMiddleware();
 
         if (! $this->app->runningInConsole()) {
@@ -147,6 +151,16 @@ class CoreServiceProvider extends ServiceProvider
     }
 
     /**
+     * `@action('name', $arg)` lets modules print markup into the views.
+     */
+    protected function registerBladeDirectives(): void
+    {
+        $this->callAfterResolving('blade.compiler', function (BladeCompiler $blade): void {
+            $blade->directive('action', fn (string $expression): string => '<?php app(\\'.HookContract::class."::class)->doAction({$expression}); ?>");
+        });
+    }
+
+    /**
      * The admin views need their shared data on every web request, and changing
      * a password only signs out other devices when the session is
      * authenticated. Appending through the kernel keeps both when it syncs its
@@ -178,6 +192,7 @@ class CoreServiceProvider extends ServiceProvider
 
     protected function registerRegistries(): void
     {
+        $this->app->singleton(HookContract::class, HookRepository::class);
         $this->app->singleton(AdminTranslationContract::class, AdminTranslationRepository::class);
         $this->app->singleton(SettingContract::class, SettingRepository::class);
         $this->app->singleton(ThemeSettingContract::class, ThemeSettingRepository::class);

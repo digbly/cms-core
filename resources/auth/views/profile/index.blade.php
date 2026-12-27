@@ -75,6 +75,8 @@
                     </div>
                 </div>
 
+                @action('auth.profile.form', $profile)
+
                 <x-ui.button type="submit" icon="save">
                     {{ trans_or('admin_auth.profile.personal.submit', 'Save changes') }}
                 </x-ui.button>

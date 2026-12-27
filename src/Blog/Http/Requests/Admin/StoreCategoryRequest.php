@@ -45,7 +45,7 @@ class StoreCategoryRequest extends FormRequest
     {
         $parent = Rule::exists('post_categories', 'id');
 
-        return [
+        return apply_filters('category.rules', [
             'parent_id' => ['nullable', 'uuid', $parent],
             'is_home' => ['sometimes', 'boolean'],
             'translations' => ['required', 'array', 'min:1'],
@@ -53,6 +53,6 @@ class StoreCategoryRequest extends FormRequest
             'translations.*.name' => ['required', 'string', 'max:255'],
             'translations.*.slug' => ['required', 'string', 'max:190', 'distinct', $this->uniqueSlugRule(CategoryTranslation::class, 'post_category_id')],
             'translations.*.description' => ['nullable', 'string'],
-        ];
+        ], null);
     }
 }

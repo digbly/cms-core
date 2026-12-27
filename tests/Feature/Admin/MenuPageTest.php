@@ -3,6 +3,7 @@
 namespace Digbly\Core\Tests\Feature\Admin;
 
 use Digbly\Core\Auth\Models\User;
+use Digbly\Core\Facades\NavMenu;
 use Digbly\Core\Facades\Setting;
 use Digbly\Core\Models\Menus\Menu;
 use Digbly\Core\Models\Menus\MenuItem;
@@ -50,6 +51,9 @@ class MenuPageTest extends FeatureTestCase
 
     public function test_super_admin_can_view_menus(): void
     {
+        // Locations come from themes; the core registers none.
+        NavMenu::make('primary', fn () => ['label' => 'Primary']);
+
         $menu = Menu::create(['name' => 'Main Menu']);
         $about = $this->item($menu, ['box_key' => 'custom', 'link' => '/about', 'display_order' => 0], 'About');
         $this->item($about, ['box_key' => 'custom', 'link' => '/about/team', 'display_order' => 0], 'Team');

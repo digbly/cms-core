@@ -72,7 +72,11 @@ class SettingController extends Controller
      */
     public function store(SettingRequest $request): RedirectResponse
     {
-        $this->apply($request->validated());
+        $data = apply_filters('settings.data', $request->validated());
+
+        $this->apply($data);
+
+        do_action('settings.saved', $data);
 
         return back()->with('success', __('admin.settings.notices.saved'));
     }

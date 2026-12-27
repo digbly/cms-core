@@ -55,6 +55,8 @@ class SocialLoginController extends Controller
         Auth::guard('web')->login($user, true);
         $request->session()->regenerate();
 
+        do_action('auth.login', $user);
+
         return redirect()->intended(admin_url());
     }
 
@@ -103,6 +105,8 @@ class SocialLoginController extends Controller
                 $user->save();
 
                 event(new Registered($user));
+
+                do_action('auth.registered', $user, []);
             }
 
             if (! $user->hasVerifiedEmail()) {

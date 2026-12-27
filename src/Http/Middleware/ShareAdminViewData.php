@@ -94,7 +94,8 @@ class ShareAdminViewData
                 ->all();
         };
 
-        return $filter(Menu::tree('admin'));
+        // Filtered before the permission check, which also covers added items.
+        return $filter(collect(apply_filters('admin.menu', Menu::tree('admin'))));
     }
 
     /**

@@ -132,6 +132,8 @@
                 />
             </div>
 
+            @action('admin.users.form', $user ?? null)
+
             <div class="flex gap-3 pt-2">
                 <x-ui.button type="submit" icon="save" x-bind:disabled="submitting">
                     {{ trans_or('admin.users.form.save', 'Save') }}

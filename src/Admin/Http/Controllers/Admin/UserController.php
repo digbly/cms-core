@@ -32,7 +32,7 @@ class UserController extends Controller
             'direction' => 'desc',
         ];
 
-        $users = User::query()
+        $query = User::query()
             ->with($this->resourceRelations())
             ->when($filters['trashed'] === 'only', fn ($query) => $query->onlyTrashed())
             ->when($filters['trashed'] === 'with', fn ($query) => $query->withTrashed())
@@ -46,7 +46,9 @@ class UserController extends Controller
                 $filters['role'],
                 fn ($query, string $role) => $query->whereHas('roles', fn ($query) => $query->where('name', $role))
             )
-            ->orderBy($filters['sort'], $filters['direction'])
+            ->orderBy($filters['sort'], $filters['direction']);
+
+        $users = apply_filters('user.query', $query, $filters)
             ->paginate((int) $request->validated('per_page', 15))
             ->withQueryString()
             ->through(fn (User $user): array => UserResource::make($user)->resolve());
@@ -78,7 +80,7 @@ class UserController extends Controller
 
     public function store(StoreUserRequest $request): RedirectResponse
     {
-        $data = $request->validated();
+        $data = apply_filters('user.data', $request->validated(), null);
         $actor = $request->user();
 
         if (($data['is_super_admin'] ?? false) && ! $actor->isSuperAdmin()) {
@@ -96,6 +98,8 @@ class UserController extends Controller
             ]);
 
             $user->syncRoles($data['roles'] ?? []);
+
+            do_action('user.created', $user, $data);
         });
 
         return redirect()
@@ -118,7 +122,7 @@ class UserController extends Controller
     {
         $this->ensureCanManage($request, $user);
 
-        $data = $request->validated();
+        $data = apply_filters('user.data', $request->validated(), $user);
         $actor = $request->user();
 
         if ($request->has('is_super_admin')
@@ -155,6 +159,8 @@ class UserController extends Controller
                     ]);
                 }
             }
+
+            do_action('user.updated', $user, $data);
         });
 
         return back()->with('success', __('admin.users.notices.updated'));
@@ -170,7 +176,11 @@ class UserController extends Controller
             ]);
         }
 
-        $user->delete();
+        DB::transaction(function () use ($user): void {
+            $user->delete();
+
+            do_action('user.deleted', $user);
+        });
 
         return back()->with('success', __('admin.users.notices.deleted'));
     }
@@ -180,7 +190,11 @@ class UserController extends Controller
         $this->ensureCanManage($request, $user);
 
         if ($user->trashed()) {
-            $user->restore();
+            DB::transaction(function () use ($user): void {
+                $user->restore();
+
+                do_action('user.restored', $user);
+            });
         }
 
         return back()->with('success', __('admin.users.notices.restored'));

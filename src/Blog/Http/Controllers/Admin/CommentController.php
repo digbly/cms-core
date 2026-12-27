@@ -13,6 +13,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Admin comment moderation.
@@ -25,7 +26,7 @@ class CommentController extends Controller
     {
         $filters = $request->validated();
 
-        $comments = Comment::query()
+        $query = Comment::query()
             ->with('author')
             ->when(
                 $filters['search'] ?? null,
@@ -42,7 +43,9 @@ class CommentController extends Controller
                 $filters['post_id'] ?? null,
                 fn (Builder $query, string $postId) => $query->where('post_id', $postId)
             )
-            ->orderBy($filters['sort'] ?? 'created_at', $filters['direction'] ?? 'desc')
+            ->orderBy($filters['sort'] ?? 'created_at', $filters['direction'] ?? 'desc');
+
+        $comments = apply_filters('comment.query', $query, $filters)
             ->paginate((int) ($filters['per_page'] ?? 15))
             ->withQueryString();
 
@@ -61,14 +64,22 @@ class CommentController extends Controller
 
     public function update(UpdateCommentRequest $request, Comment $comment): RedirectResponse
     {
-        $comment->update(['status' => $request->validated('status')]);
+        DB::transaction(function () use ($request, $comment): void {
+            $comment->update(['status' => $request->validated('status')]);
+
+            do_action('comment.updated', $comment);
+        });
 
         return back()->with('success', __('blog.comments.notices.updated'));
     }
 
     public function destroy(Comment $comment): RedirectResponse
     {
-        $comment->delete();
+        DB::transaction(function () use ($comment): void {
+            $comment->delete();
+
+            do_action('comment.deleted', $comment);
+        });
 
         return back()->with('success', __('blog.comments.notices.deleted'));
     }
