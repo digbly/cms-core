@@ -3,6 +3,11 @@
 All notable changes to `digbly/core` are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-28
+
+- Install modules from Composer packages without VCS or dev dependencies
+- Add module:install command for git, zip and local sources
+
 ## [1.1.2] - 2026-12-27
 
 - Return saved ids so builder saves stay in place
@@ -58,6 +63,7 @@ First stable release.
 
 - The package is licensed under CPAL-1.0 instead of MIT.
 
+[1.2.0]: https://github.com/digbly/cms-core/releases/tag/v1.2.0
 [1.1.2]: https://github.com/digbly/cms-core/releases/tag/v1.1.2
 [1.1.1]: https://github.com/digbly/cms-core/releases/tag/v1.1.1
 [1.1.0]: https://github.com/digbly/cms-core/releases/tag/v1.1.0
