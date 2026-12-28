@@ -40,6 +40,23 @@ A published file replaces the package file completely.
 - The user model is read from `auth.providers.users.model`.
 - Controllers in the application and in modules may extend `Digbly\Core\Http\Controllers\Controller`.
 
+## Installing modules
+
+`module:install` puts a module into `modules/`. It needs a `module.json` at its root.
+
+```bash
+php artisan module:install https://github.com/digbly/ecommerce-module
+php artisan module:install digbly/ecommerce-module --ref=v1.0.0   # GitHub shorthand, tag, branch or commit
+php artisan module:install git@github.com:acme/private-module.git
+php artisan module:install https://example.com/module.zip         # or a local zip file
+php artisan module:install ../modules/ecommerce                   # copy, without vendor and node_modules
+php artisan module:install ../modules/ecommerce --link            # symlink, for development
+```
+
+Add `--enable` and `--migrate` to finish in one step, or `--force` to replace an installed module.
+Composer runs afterwards (`--no-composer` skips it), which needs `modules/*/composer.json` in the
+application's `extra.merge-plugin.include`. A module runs PHP code, so only install sources you trust.
+
 ## Hooks
 
 Modules customise the core with WordPress-like actions and filters, through the helpers

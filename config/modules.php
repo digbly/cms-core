@@ -1,5 +1,6 @@
 <?php
 
+use Digbly\Core\Console\Commands\Modules\InstallModuleCommand;
 use Digbly\Core\Console\Commands\Modules\MakeControllerCommand;
 use Digbly\Core\Console\Commands\Modules\MakeMiddlewareCommand;
 use Digbly\Core\Console\Commands\Modules\MakeModuleCommand;
@@ -7,6 +8,7 @@ use Digbly\Core\Modules\DatabaseActivator;
 use Digbly\Core\Modules\TestingActivator;
 use Digbly\Core\Providers\CoreServiceProvider;
 use Nwidart\Modules\Activators\FileActivator;
+use Nwidart\Modules\Commands\Actions\InstallCommand as VendorInstallCommand;
 use Nwidart\Modules\Commands\Make\ControllerMakeCommand as VendorControllerMakeCommand;
 use Nwidart\Modules\Commands\Make\MiddlewareMakeCommand as VendorMiddlewareMakeCommand;
 use Nwidart\Modules\Commands\Make\ModuleMakeCommand as VendorModuleMakeCommand;
@@ -250,11 +252,13 @@ return [
     'commands' => ConsoleServiceProvider::defaultCommands()
         ->reject(fn (string $command): bool => str_contains($command, 'Inertia')
             || in_array($command, [
+                VendorInstallCommand::class,
                 VendorModuleMakeCommand::class,
                 VendorControllerMakeCommand::class,
                 VendorMiddlewareMakeCommand::class,
             ], true))
         ->merge([
+            InstallModuleCommand::class,
             MakeModuleCommand::class,
             MakeControllerCommand::class,
             MakeMiddlewareCommand::class,
