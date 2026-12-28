@@ -14,12 +14,13 @@ use RuntimeException;
 use ZipArchive;
 
 /**
- * Install a module from a git repository, a zip archive or a local directory.
+ * Install a module from a Composer package, a git repository, a zip archive or a
+ * local directory. The copy drops its git history and development dependencies.
  */
 class InstallModuleCommand extends Command
 {
     protected $signature = 'module:install
-        {source : Git URL, GitHub owner/repo, zip URL or file, or local directory}
+        {source : Composer package (vendor/name:version), git URL, zip URL or file, or local directory}
         {--ref= : Branch, tag or commit of a git source}
         {--link : Symlink a local directory instead of copying it}
         {--force : Replace the module when it is already installed}
@@ -27,7 +28,7 @@ class InstallModuleCommand extends Command
         {--migrate : Run the migrations after installing}
         {--no-composer : Do not run composer}';
 
-    protected $description = 'Install a module from a git repository, a zip archive or a local directory';
+    protected $description = 'Install a module from a Composer package, git repository, zip archive or local directory';
 
     public function handle(): int
     {
@@ -65,7 +66,9 @@ class InstallModuleCommand extends Command
             throw new RuntimeException('--link needs a local directory.');
         }
 
-        $git = ! $local && ! File::isFile($source) ? $this->gitUrl($source) : null;
+        $remote = ! $local && ! File::isFile($source);
+        $package = $remote && $this->isPackage($source);
+        $git = $remote && ! $package ? $this->gitUrl($source) : null;
 
         if ($this->option('ref') && $git === null) {
             throw new RuntimeException('--ref is only supported for git sources.');
@@ -73,6 +76,7 @@ class InstallModuleCommand extends Command
 
         $path = match (true) {
             $local => realpath($source),
+            $package => $this->downloadPackage($source, $staging.'/source'),
             $git !== null => $this->cloneRepository($git, $staging.'/source'),
             default => $this->extractArchive($source, $staging),
         };
@@ -97,6 +101,11 @@ class InstallModuleCommand extends Command
             $path = $staging.'/copy';
         }
 
+        // A linked directory is the developer's own checkout, leave it as is.
+        if (! $link) {
+            $this->cleanModule($path);
+        }
+
         File::ensureDirectoryExists($modules);
 
         if ($exists) {
@@ -117,15 +126,38 @@ class InstallModuleCommand extends Command
     }
 
     /**
+     * Whether the source is a Composer package name, with an optional version.
+     */
+    protected function isPackage(string $source): bool
+    {
+        return preg_match('#^[a-z0-9]([_.-]?[a-z0-9]+)*/[a-z0-9](([_.]|-{1,2})?[a-z0-9]+)*(:[^:/\\\\]+)?$#i', $source) === 1;
+    }
+
+    /**
+     * Download a package without installing it into vendor, its dependencies
+     * are resolved by the application once it is in the modules directory.
+     */
+    protected function downloadPackage(string $source, string $path): string
+    {
+        [$package, $version] = array_pad(explode(':', $source, 2), 2, null);
+
+        $downloaded = $this->runProcess([
+            'composer', 'create-project', $package, $path, ...$version === null ? [] : [$version],
+            '--no-install', '--no-scripts', '--no-plugins', '--remove-vcs', '--prefer-dist', '--no-interaction',
+        ]);
+
+        if (! $downloaded) {
+            throw new RuntimeException("Unable to download the package [{$source}].");
+        }
+
+        return $path;
+    }
+
+    /**
      * The clone URL of a git source, or null when the source is not one.
      */
     protected function gitUrl(string $source): ?string
     {
-        // GitHub shorthand, e.g. digbly/ecommerce-module.
-        if (preg_match('#^[A-Za-z0-9][\w.-]*/[\w.-]+$#', $source)) {
-            return "https://github.com/{$source}.git";
-        }
-
         if (preg_match('#^https?://#i', $source)) {
             $path = (string) parse_url($source, PHP_URL_PATH);
 
@@ -187,7 +219,7 @@ class InstallModuleCommand extends Command
         $zip = new ZipArchive;
 
         if (! File::isFile($file) || $zip->open($file) !== true) {
-            throw new RuntimeException("[{$source}] is not a directory, a zip archive or a git URL.");
+            throw new RuntimeException("[{$source}] is not a package, directory, zip archive or git URL.");
         }
 
         $path = $staging.'/source';
@@ -226,14 +258,14 @@ class InstallModuleCommand extends Command
     }
 
     /**
-     * Copy a local module without the dependencies installed for its development.
+     * Copy a local module without its git history and installed dependencies.
      */
     protected function copyModule(string $from, string $to): void
     {
         File::ensureDirectoryExists($to);
 
         foreach (new \FilesystemIterator($from) as $item) {
-            if (in_array($item->getFilename(), ['vendor', 'node_modules'], true)) {
+            if (in_array($item->getFilename(), ['vendor', 'node_modules', '.git'], true)) {
                 continue;
             }
 
@@ -245,6 +277,28 @@ class InstallModuleCommand extends Command
                 default => File::copy($item->getPathname(), $destination),
             };
         }
+    }
+
+    /**
+     * Remove the git history, and the development dependencies which the
+     * merge plugin would otherwise install into the application.
+     */
+    protected function cleanModule(string $path): void
+    {
+        File::deleteDirectory($path.'/.git');
+
+        $file = $path.'/composer.json';
+
+        // Decoded as an object so empty objects are not written back as arrays.
+        $composer = File::isFile($file) ? json_decode(File::get($file)) : null;
+
+        if (! isset($composer->{'require-dev'})) {
+            return;
+        }
+
+        unset($composer->{'require-dev'});
+
+        File::put($file, json_encode($composer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)."\n");
     }
 
     /**

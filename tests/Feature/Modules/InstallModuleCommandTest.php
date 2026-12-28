@@ -3,6 +3,7 @@
 namespace Digbly\Core\Tests\Feature\Modules;
 
 use Digbly\Core\Tests\ModulesTestCase;
+use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use ZipArchive;
@@ -78,6 +79,39 @@ class InstallModuleCommandTest extends ModulesTestCase
 
         $this->install('file://'.$this->source, ['--ref' => 'v1'])->assertSuccessful();
 
+        $this->assertFileExists($this->modulesPath.'/shop/module.json');
+        $this->assertDirectoryDoesNotExist($this->modulesPath.'/shop/.git');
+    }
+
+    public function test_it_drops_the_git_history_and_development_dependencies(): void
+    {
+        File::ensureDirectoryExists($this->source.'/.git');
+        $composer = '{"require":{"php":"^8.2"},"require-dev":{"a/b":"^1.0"},"extra":{"aliases":{}}}';
+        File::put($this->source.'/composer.json', $composer);
+
+        $this->install($this->source)->assertSuccessful();
+
+        $installed = json_decode(File::get($this->modulesPath.'/shop/composer.json'));
+
+        $this->assertObjectNotHasProperty('require-dev', $installed);
+        $this->assertEquals(new \stdClass, $installed->extra->aliases);
+        $this->assertDirectoryDoesNotExist($this->modulesPath.'/shop/.git');
+        $this->assertSame($composer, File::get($this->source.'/composer.json'));
+    }
+
+    public function test_it_installs_a_composer_package(): void
+    {
+        Process::fake(function (PendingProcess $process) {
+            File::ensureDirectoryExists($process->command[3]);
+            File::copy($this->source.'/module.json', $process->command[3].'/module.json');
+
+            return Process::result();
+        });
+
+        $this->install('acme/shop:^1.0')->assertSuccessful();
+
+        Process::assertRan(fn (PendingProcess $process): bool => array_slice($process->command, 0, 3) === ['composer', 'create-project', 'acme/shop']
+            && $process->command[4] === '^1.0');
         $this->assertFileExists($this->modulesPath.'/shop/module.json');
     }
 

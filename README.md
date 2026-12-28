@@ -46,12 +46,16 @@ A published file replaces the package file completely.
 
 ```bash
 php artisan module:install https://github.com/digbly/ecommerce-module
-php artisan module:install digbly/ecommerce-module --ref=v1.0.0   # GitHub shorthand, tag, branch or commit
+php artisan module:install digbly/ecommerce:dev-main               # Composer package, with an optional version
+php artisan module:install https://github.com/digbly/ecommerce-module --ref=v1.0.0   # tag, branch or commit
 php artisan module:install git@github.com:acme/private-module.git
 php artisan module:install https://example.com/module.zip         # or a local zip file
 php artisan module:install ../modules/ecommerce                   # copy, without vendor and node_modules
 php artisan module:install ../modules/ecommerce --link            # symlink, for development
 ```
+
+The installed copy has no `.git` directory and no `require-dev` in its `composer.json`. A linked
+directory is left unchanged.
 
 Add `--enable` and `--migrate` to finish in one step, or `--force` to replace an installed module.
 Composer runs afterwards (`--no-composer` skips it), which needs `modules/*/composer.json` in the
