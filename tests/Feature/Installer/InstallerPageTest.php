@@ -137,6 +137,29 @@ class InstallerPageTest extends FeatureTestCase
         $this->assertMatchesRegularExpression('/^APP_KEY="?base64:[A-Za-z0-9+\/=]+"?$/m', $environment);
     }
 
+    public function test_install_completed_hook_receives_the_admin_without_secrets(): void
+    {
+        $received = null;
+
+        add_action('install.completed', function ($user, array $data) use (&$received): void {
+            $received = [$user, $data];
+        });
+
+        $this->post('/install', [
+            'name' => 'Hook Admin',
+            'email' => 'hook@example.com',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
+        ])->assertRedirect(route('login'));
+
+        $this->assertNotNull($received);
+        $this->assertSame('hook@example.com', $received[0]->email);
+        $this->assertSame('Hook Admin', $received[1]['name']);
+        $this->assertArrayNotHasKey('password', $received[1]);
+        $this->assertArrayNotHasKey('password_confirmation', $received[1]);
+        $this->assertArrayNotHasKey('db_password', $received[1]);
+    }
+
     public function test_installer_creates_the_administrator_and_marks_the_application_installed(): void
     {
         $this->post('/install', [

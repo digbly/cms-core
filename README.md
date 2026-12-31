@@ -127,6 +127,7 @@ escape user data yourself.
 | `auth.profile.data` | filter | `$data`, `User` |
 | `auth.registered`, `auth.profile.updated` | action | `User`, `$data` |
 | `auth.login`, `auth.logout` | action | `User` |
+| `install.completed` | action | `User`, `$data` (without password fields) |
 
 A rule added through a `*.rules` filter is required for its field to reach `$data`.
 

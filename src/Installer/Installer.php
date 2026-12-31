@@ -4,6 +4,7 @@ namespace Digbly\Core\Installer;
 
 use Digbly\Core\Models\Permission;
 use Digbly\Core\Support\PermissionRegistry;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -57,8 +58,14 @@ class Installer
 
         $this->migrate();
         $this->generatePermissions();
-        $this->createAdministrator($data);
+        $user = $this->createAdministrator($data);
         $this->installation->markInstalled();
+
+        do_action(
+            'install.completed',
+            $user,
+            Arr::except($data, ['password', 'password_confirmation', 'db_password']),
+        );
     }
 
     protected function migrate(): void
@@ -129,7 +136,7 @@ class Installer
     /**
      * @param  array<string, mixed>  $data
      */
-    protected function createAdministrator(array $data): void
+    protected function createAdministrator(array $data): object
     {
         $model = config('auth.providers.users.model');
 
@@ -157,6 +164,8 @@ class Installer
                 'is_super_admin' => true,
                 'email_verified_at' => now(),
             ])->save();
+
+            return $user;
         } catch (Throwable $e) {
             throw ValidationException::withMessages([
                 'installation' => __('installer::installer.errors.admin', ['message' => $e->getMessage()]),
