@@ -3,6 +3,13 @@
 All notable changes to `digbly/core` are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.1] - 2026-12-31
+
+- Add read-only demo mode for a configurable admin account
+- Fire `install.completed` action after successful installation
+- Add configurable time limit for installer migrations and clear config cache after env writes
+- Add web installer for first-time application setup
+
 ## [1.2.0] - 2026-12-28
 
 - Install modules from Composer packages without VCS or dev dependencies
@@ -63,6 +70,7 @@ First stable release.
 
 - The package is licensed under CPAL-1.0 instead of MIT.
 
+[1.2.1]: https://github.com/digbly/cms-core/releases/tag/v1.2.1
 [1.2.0]: https://github.com/digbly/cms-core/releases/tag/v1.2.0
 [1.1.2]: https://github.com/digbly/cms-core/releases/tag/v1.1.2
 [1.1.1]: https://github.com/digbly/cms-core/releases/tag/v1.1.1
