@@ -26,7 +26,7 @@ return [
 
 ## Configuration
 
-The package config (`modules`, `permission`, `media-library`, `translatable`, `translation-loader`, `locales`,
+The package config (`admin`, `modules`, `permission`, `media-library`, `translatable`, `translation-loader`, `locales`,
 `installer`) is applied automatically. To override one, publish it and edit the copy in the application:
 
 ```bash
@@ -34,6 +34,13 @@ php artisan vendor:publish --tag=core-config
 ```
 
 A published file replaces the package file completely.
+
+### Demo admin
+
+Set `ADMIN_DEMO_EMAIL=demo@example.com` (or publish `config/admin.php` and set `'demo_email'`) to make
+only that administrator account read-only while other administrators keep normal access. Admin pages
+stay viewable, while every create, update, delete and upload request under the admin prefix is refused
+with a `403` response for the demo account. Switching the admin interface language remains allowed.
 
 ## Requirements on the host application
 
