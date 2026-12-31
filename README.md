@@ -26,8 +26,8 @@ return [
 
 ## Configuration
 
-The package config (`modules`, `permission`, `media-library`, `translatable`, `translation-loader`, `locales`)
-is applied automatically. To override one, publish it and edit the copy in the application:
+The package config (`modules`, `permission`, `media-library`, `translatable`, `translation-loader`, `locales`,
+`installer`) is applied automatically. To override one, publish it and edit the copy in the application:
 
 ```bash
 php artisan vendor:publish --tag=core-config
@@ -39,6 +39,20 @@ A published file replaces the package file completely.
 
 - The user model is read from `auth.providers.users.model`.
 - Controllers in the application and in modules may extend `Digbly\Core\Http\Controllers\Controller`.
+
+## Installer
+
+While the installer lock file (`storage/framework/installer.lock` by default) does not exist, every
+request redirects to `/install`. Applications that already have a super administrator are detected as
+installed and locked automatically on the first request.
+
+The installer page shows the database connection fields only when the current database connection
+cannot be reached. Submitting the form validates the connection, saves the `DB_*` keys to `.env`,
+runs the migrations, generates the registered permissions and creates a super administrator. Once it
+succeeds, the installer redirects to the login page and `/install` is no longer accessible.
+
+To change the route, lock file, environment file or disable the redirect, publish `config/installer.php`
+and set `INSTALLER_ENABLED`, `INSTALLER_PATH`, `INSTALLER_LOCK_FILE` and `INSTALLER_ENV_FILE`.
 
 ## Installing modules
 
@@ -129,6 +143,7 @@ after the change is stored, because deleted files cannot be restored or the chan
 | `admin.settings.general.form`, `admin.settings.social.form` | `$settings` |
 | `auth.head`, `auth.footer`, `auth.login.form`, `auth.register.form` | |
 | `auth.profile.form` | `$profile` |
+| `installer.head`, `installer.footer`, `installer.form` | |
 
 The `admin.menu` filter receives the sidebar tree before the permission check.
 

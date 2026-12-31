@@ -33,6 +33,8 @@ use Digbly\Core\Contracts\ThemeSetting as ThemeSettingContract;
 use Digbly\Core\Contracts\Widget as WidgetContract;
 use Digbly\Core\Facades\AdminTranslation;
 use Digbly\Core\Http\Middleware\ShareAdminViewData;
+use Digbly\Core\Installer\Http\Middleware\EnsureInstalled;
+use Digbly\Core\Installer\Providers\InstallerServiceProvider;
 use Digbly\Core\Support\AdminTranslationRepository;
 use Digbly\Core\Support\Customizes\CustomizeRegistry;
 use Digbly\Core\Support\HookRepository;
@@ -46,6 +48,7 @@ use Digbly\Core\Support\SettingRepository;
 use Digbly\Core\Support\SidebarRepository;
 use Digbly\Core\Support\SitemapRepository;
 use Digbly\Core\Support\ThemeSettingRepository;
+use Digbly\Core\Support\TranslationLoaders\DatabaseLoader;
 use Digbly\Core\Support\WidgetRepository;
 use Illuminate\Contracts\Foundation\CachesConfiguration;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
@@ -53,6 +56,7 @@ use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\View\Compilers\BladeCompiler;
+use Spatie\TranslationLoader\TranslationLoaders\Db;
 
 class CoreServiceProvider extends ServiceProvider
 {
@@ -63,6 +67,7 @@ class CoreServiceProvider extends ServiceProvider
      */
     protected const CONFIGS = [
         'blog',
+        'installer',
         'locales',
         'media-library',
         'modules',
@@ -74,11 +79,13 @@ class CoreServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->registerConfig();
+        $this->useSafeTranslationLoader();
         $this->registerRegistries();
 
         $this->app->register(AdminServiceProvider::class);
         $this->app->register(AuthServiceProvider::class);
         $this->app->register(BlogServiceProvider::class);
+        $this->app->register(InstallerServiceProvider::class);
     }
 
     public function boot(): void
@@ -133,6 +140,29 @@ class CoreServiceProvider extends ServiceProvider
     }
 
     /**
+     * Upgrade a published translation-loader config that still points at
+     * Spatie's loader, which fails when the database is not available yet.
+     */
+    protected function useSafeTranslationLoader(): void
+    {
+        $config = $this->app->make('config');
+        $loaders = $config->get('translation-loader.translation_loaders');
+
+        if (! is_array($loaders)) {
+            return;
+        }
+
+        $normalized = array_map(
+            static fn (mixed $loader): mixed => $loader === Db::class ? DatabaseLoader::class : $loader,
+            $loaders,
+        );
+
+        if ($normalized !== $loaders) {
+            $config->set('translation-loader.translation_loaders', $normalized);
+        }
+    }
+
+    /**
      * Register the UI shared by the built-in features. The application wins
      * over the core for any component or translation it also defines.
      */
@@ -172,6 +202,9 @@ class CoreServiceProvider extends ServiceProvider
     protected function registerMiddleware(): void
     {
         $this->callAfterResolving(HttpKernel::class, function (HttpKernel $kernel): void {
+            // Keep the request redirect ahead of the web middleware group so
+            // the installer works before session, cookie and database setup.
+            $kernel->pushMiddleware(EnsureInstalled::class);
             $kernel->appendMiddlewareToGroup('web', AuthenticateSession::class);
             $kernel->appendMiddlewareToGroup('web', ShareAdminViewData::class);
             $kernel->appendMiddlewareToGroup('web', SetAdminLocale::class);

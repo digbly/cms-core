@@ -25,12 +25,22 @@ abstract class TestCase extends Testbench
      */
     protected bool $keepBuiltInSettings = false;
 
+    protected string $installerLockFile = '';
+
+    protected string $installerEnvFile = '';
+
     protected function setUp(): void
     {
         SettingsRegistry::flush();
         ThemeSettingsRegistry::flush();
 
         parent::setUp();
+
+        // Tests run against an already installed application by default, so
+        // unrelated feature tests are not redirected to the installer.
+        if ($this->installerLockFile !== '') {
+            file_put_contents($this->installerLockFile, 'installed');
+        }
 
         // Drop what the built-in features registered while booting, so every
         // test starts from empty setting registries.
@@ -45,6 +55,12 @@ abstract class TestCase extends Testbench
     protected function tearDown(): void
     {
         parent::tearDown();
+
+        foreach ([$this->installerLockFile, $this->installerEnvFile] as $file) {
+            if ($file !== '' && is_file($file)) {
+                @unlink($file);
+            }
+        }
 
         // The setting registries are static and would leak between tests.
         SettingsRegistry::flush();
@@ -67,6 +83,14 @@ abstract class TestCase extends Testbench
 
     protected function defineEnvironment($app): void
     {
+        parent::defineEnvironment($app);
+
+        $suffix = getmypid().'-'.bin2hex(random_bytes(6));
+        $this->installerLockFile = sys_get_temp_dir().'/digbly-core-installed-'.$suffix.'.lock';
+        $this->installerEnvFile = sys_get_temp_dir().'/digbly-core-env-'.$suffix;
+
+        $app['config']->set('installer.lock_file', $this->installerLockFile);
+        $app['config']->set('installer.env_file', $this->installerEnvFile);
         $app['config']->set('auth.providers.users.model', User::class);
         $app['config']->set('translatable.locales', ['en', 'vi']);
     }

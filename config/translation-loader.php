@@ -1,8 +1,8 @@
 <?php
 
 use Digbly\Core\Models\LanguageLine;
+use Digbly\Core\Support\TranslationLoaders\DatabaseLoader;
 use Spatie\TranslationLoader\TranslationLoaderManager;
-use Spatie\TranslationLoader\TranslationLoaders\Db;
 
 return [
 
@@ -11,7 +11,7 @@ return [
      * the Spatie\TranslationLoader\TranslationLoaders\TranslationLoader-interface.
      */
     'translation_loaders' => [
-        Db::class,
+        DatabaseLoader::class,
     ],
 
     /*

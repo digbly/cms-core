@@ -1,0 +1,48 @@
+<?php
+
+return [
+    'title' => 'Cài đặt Digbly CMS',
+    'subtitle' => 'Kết nối cơ sở dữ liệu và tạo tài khoản quản trị để bắt đầu.',
+    'success' => 'Cài đặt hoàn tất. Hãy đăng nhập bằng tài khoản quản trị của bạn.',
+    'submit' => 'Cài đặt',
+    'submitting' => 'Đang cài đặt...',
+    'database' => [
+        'heading' => 'Kết nối cơ sở dữ liệu',
+        'configured' => 'Kết nối cơ sở dữ liệu đã được cấu hình.',
+        'connection' => 'Loại cơ sở dữ liệu',
+        'host' => 'Máy chủ cơ sở dữ liệu',
+        'port' => 'Cổng cơ sở dữ liệu',
+        'database' => 'Tên cơ sở dữ liệu',
+        'databaseHint' => 'Với SQLite, nhập đường dẫn tới tệp cơ sở dữ liệu.',
+        'username' => 'Tên đăng nhập cơ sở dữ liệu',
+        'password' => 'Mật khẩu cơ sở dữ liệu',
+    ],
+    'admin' => [
+        'heading' => 'Tài khoản quản trị',
+        'name' => 'Họ và tên',
+        'email' => 'Địa chỉ email',
+        'password' => 'Mật khẩu',
+        'passwordConfirmation' => 'Xác nhận mật khẩu',
+    ],
+    'drivers' => [
+        'mysql' => 'MySQL',
+        'mariadb' => 'MariaDB',
+        'pgsql' => 'PostgreSQL',
+        'sqlsrv' => 'SQL Server',
+        'sqlite' => 'SQLite',
+    ],
+    'errors' => [
+        'connection' => 'Không thể kết nối tới cơ sở dữ liệu: :message',
+        'databaseRequired' => 'Vui lòng nhập tên cơ sở dữ liệu.',
+        'databaseNotPersistent' => 'Cơ sở dữ liệu SQLite phải được lưu trong tệp.',
+        'databaseConnectionRequired' => 'Vui lòng chọn loại cơ sở dữ liệu.',
+        'databaseConnectionUnsupported' => 'Loại cơ sở dữ liệu đã chọn không được hỗ trợ.',
+        'environment' => 'Không thể lưu cấu hình cơ sở dữ liệu: :message',
+        'migration' => 'Chạy migration cơ sở dữ liệu thất bại: :message',
+        'permissions' => 'Không thể tạo quyền: :message',
+        'userModel' => 'Không tìm thấy model người dùng đã cấu hình.',
+        'emailTaken' => 'Đã có người dùng sử dụng địa chỉ email này.',
+        'admin' => 'Không thể tạo tài khoản quản trị: :message',
+        'generic' => 'Cài đặt thất bại. Vui lòng kiểm tra log và thử lại.',
+    ],
+];

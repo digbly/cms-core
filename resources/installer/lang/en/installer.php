@@ -1,0 +1,48 @@
+<?php
+
+return [
+    'title' => 'Install Digbly CMS',
+    'subtitle' => 'Connect your database and create the administrator account to get started.',
+    'success' => 'Installation completed successfully. Sign in with your administrator account.',
+    'submit' => 'Install',
+    'submitting' => 'Installing...',
+    'database' => [
+        'heading' => 'Database connection',
+        'configured' => 'The database connection is already configured.',
+        'connection' => 'Database driver',
+        'host' => 'Database host',
+        'port' => 'Database port',
+        'database' => 'Database name',
+        'databaseHint' => 'For SQLite, enter the path to the database file.',
+        'username' => 'Database username',
+        'password' => 'Database password',
+    ],
+    'admin' => [
+        'heading' => 'Administrator account',
+        'name' => 'Full name',
+        'email' => 'Email address',
+        'password' => 'Password',
+        'passwordConfirmation' => 'Confirm password',
+    ],
+    'drivers' => [
+        'mysql' => 'MySQL',
+        'mariadb' => 'MariaDB',
+        'pgsql' => 'PostgreSQL',
+        'sqlsrv' => 'SQL Server',
+        'sqlite' => 'SQLite',
+    ],
+    'errors' => [
+        'connection' => 'Could not connect to the database: :message',
+        'databaseRequired' => 'The database name is required.',
+        'databaseNotPersistent' => 'The SQLite database must be stored in a file.',
+        'databaseConnectionRequired' => 'Please choose a database driver.',
+        'databaseConnectionUnsupported' => 'The selected database driver is not supported.',
+        'environment' => 'Could not save the database configuration: :message',
+        'migration' => 'Database migration failed: :message',
+        'permissions' => 'Could not generate permissions: :message',
+        'userModel' => 'The configured user model could not be found.',
+        'emailTaken' => 'A user with this email address already exists.',
+        'admin' => 'Could not create the administrator account: :message',
+        'generic' => 'Installation failed. Please check the logs and try again.',
+    ],
+];
