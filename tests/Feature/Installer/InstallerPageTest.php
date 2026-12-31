@@ -117,6 +117,26 @@ class InstallerPageTest extends FeatureTestCase
             ->assertSee('name="db_connection"', false);
     }
 
+    public function test_installer_generates_an_app_key_when_env_file_and_key_are_missing(): void
+    {
+        @unlink($this->envFile);
+
+        config([
+            'app.key' => null,
+            'installer.env_file' => $this->envFile,
+        ]);
+
+        $this->get('/install')
+            ->assertOk()
+            ->assertSee(__('installer::installer.title'));
+
+        $this->assertFileExists($this->envFile);
+        $this->assertStringStartsWith('base64:', (string) config('app.key'));
+
+        $environment = file_get_contents($this->envFile);
+        $this->assertMatchesRegularExpression('/^APP_KEY="?base64:[A-Za-z0-9+\/=]+"?$/m', $environment);
+    }
+
     public function test_installer_creates_the_administrator_and_marks_the_application_installed(): void
     {
         $this->post('/install', [

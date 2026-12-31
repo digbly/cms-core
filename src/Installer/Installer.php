@@ -63,6 +63,8 @@ class Installer
 
     protected function migrate(): void
     {
+        $this->extendExecutionTime();
+
         try {
             $exitCode = Artisan::call('migrate', [
                 '--force' => true,
@@ -82,6 +84,25 @@ class Installer
                     'message' => $output !== '' ? $output : 'The migration command failed.',
                 ]),
             ]);
+        }
+    }
+
+    /**
+     * Installations can include many migrations. Lift the PHP execution limit
+     * for this request and keep processing if the browser disconnects, so the
+     * installation can finish before the page is reloaded. Server or proxy
+     * timeouts still apply and can be avoided by running `migrate` beforehand.
+     */
+    protected function extendExecutionTime(): void
+    {
+        if (function_exists('set_time_limit')) {
+            $limit = config('installer.migration_time_limit', 0);
+            $limit = is_numeric($limit) ? max(0, (int) $limit) : 0;
+            @set_time_limit($limit);
+        }
+
+        if (function_exists('ignore_user_abort')) {
+            @ignore_user_abort(true);
         }
     }
 

@@ -52,7 +52,14 @@ runs the migrations, generates the registered permissions and creates a super ad
 succeeds, the installer redirects to the login page and `/install` is no longer accessible.
 
 To change the route, lock file, environment file or disable the redirect, publish `config/installer.php`
-and set `INSTALLER_ENABLED`, `INSTALLER_PATH`, `INSTALLER_LOCK_FILE` and `INSTALLER_ENV_FILE`.
+and set `INSTALLER_ENABLED`, `INSTALLER_PATH`, `INSTALLER_LOCK_FILE`, `INSTALLER_ENV_FILE` and
+`INSTALLER_MIGRATION_TIME_LIMIT`. The installer generates an `APP_KEY` and writes `.env` when they are
+missing, and clears a cached configuration file after changing the environment.
+
+Migrations run inside the installation request with the PHP time limit lifted by default
+(`INSTALLER_MIGRATION_TIME_LIMIT=0`). If the application has many migrations and the web server or
+proxy has a short timeout, run `php artisan migrate --force` beforehand or raise that timeout; the
+installer then only creates the administrator and writes the lock file.
 
 ## Installing modules
 

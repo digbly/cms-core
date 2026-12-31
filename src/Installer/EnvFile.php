@@ -140,5 +140,15 @@ class EnvFile
 
             throw new RuntimeException("Unable to replace environment file [{$path}].");
         }
+
+        // A cached configuration would keep serving the old key or database
+        // settings on the next request.
+        if (function_exists('app') && app()->configurationIsCached()) {
+            $cached = app()->getCachedConfigPath();
+
+            if (is_string($cached) && is_file($cached)) {
+                @unlink($cached);
+            }
+        }
     }
 }
